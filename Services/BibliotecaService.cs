@@ -23,15 +23,17 @@ namespace KyoneMusic.Services
         private OrigemLetraStore _origemLetra = new();
 
         public event Action? BibliotecaCarregada;
+        public event Action? BibliotecaAlterada;
+
 
         public event Action<List<string>>? PastasEmFalta;
 
         private readonly SemaphoreSlim _carregamentoSemaphore = new(1, 1);
         private bool _inicializado;
 
-        public ObservableCollection<Music> Musicas { get; } = new();
+        public ObservableRangeCollection<Music> Musicas { get; } = new();
 
-        private HashSet<string> ExtensoesValidas = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> ExtensoesValidas = new(StringComparer.OrdinalIgnoreCase)
         {
             ".mp3",
             ".flac",
@@ -56,7 +58,7 @@ namespace KyoneMusic.Services
         private static readonly Regex RegexTimestamp = new(@"\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]", RegexOptions.Compiled);
         private readonly OrdenacaoService _ordenacaoService = App.ServiceProvider.GetRequiredService<OrdenacaoService>();
         private readonly List<FileSystemWatcher> _watchers = new();
-        private const string UserAgentKitsune = "Kitsune/0.1";
+        private const string UserAgentKyone = "Kyone/0.1";
         private const string UserAgentBrowser = "Mozilla/5.0";
         private const double ToleranciaSegundos = 4;
         private const double ToleranciaSoDuracao = 2;
@@ -67,12 +69,14 @@ namespace KyoneMusic.Services
 
         private void LerMusicasDaPasta(string caminhoPasta, Action<List<Music>> aoCompletarLote, IReadOnlyDictionary<string, (Music Musica, long DataModificacao)> cacheCompleto)
         {
-            if (!Directory.Exists(caminhoPasta)) return;
+            if (!Directory.Exists(caminhoPasta)) {
+                return;
+            }
 
             List<string> arquivos;
 
             try {
-                arquivos = Directory.EnumerateFiles(caminhoPasta, "*.*", SearchOption.TopDirectoryOnly).Where(f => ExtensoesValidas.Contains(Path.GetExtension(f))).ToList();
+                arquivos = Directory.EnumerateFiles(caminhoPasta, "*.*", SearchOption.TopDirectoryOnly).Where(f => ExtensaoValida(f)).ToList();
             }
             catch (IOException ex) {
                 Debug.WriteLine($"Dispositivo indisponível ao ler '{caminhoPasta}': {ex.Message}");
@@ -98,37 +102,19 @@ namespace KyoneMusic.Services
                     FileInfo fileInfo = new(item);
                     long dataModificacaoAtual = fileInfo.LastWriteTimeUtc.Ticks;
 
-                    bool temCache = cacheCompleto.TryGetValue(item, out var entradaCache);
-                    Music? musicaCache = temCache ? entradaCache.Musica : null;
-                    long dataModificacaoCache = temCache ? entradaCache.DataModificacao : 0;
+                    cacheCompleto.TryGetValue(item, out var cache);
+                    Music? musicaCache = cache.Musica;
                     Music music;
 
-                    if (musicaCache != null && dataModificacaoCache == dataModificacaoAtual) {
+                    if (musicaCache != null && cache.DataModificacao == dataModificacaoAtual) {
                         musicaCache.DataAdicionado = fileInfo.CreationTimeUtc;
                         musicaCache.TemLetraDisponivel = TemLrcComConteudo(item);
                         music = musicaCache;
                     }
                     else {
-                        using (TagLib.File tagFile = TagLib.File.Create(item)) {
-                            byte[] imagem = Array.Empty<byte>();
-                            if (tagFile.Tag.Pictures.Length > 0) imagem = tagFile.Tag.Pictures[0].Data.Data;
-                            string title = tagFile.Tag.Title ?? Path.GetFileNameWithoutExtension(item);
-                            music = new Music
-                            {
-                                Titulo = TextoHelper.NormalizarTexto(title),
-                                Artista = tagFile.Tag.FirstPerformer ?? "Unknown",
-                                Album = tagFile.Tag.Album ?? "Unknown",
-                                Genero = tagFile.Tag.FirstGenre ?? "Unknown",
-                                Caminho = item,
-                                Duracao = tagFile.Properties.Duration,
-                                DuracaoArredondada = TimeSpan.FromSeconds((int)tagFile.Properties.Duration.TotalSeconds),
-                                DataAdicionado = fileInfo.CreationTimeUtc,
-                                VezesTocada = musicaCache?.VezesTocada ?? 0,
-                                Gosto = musicaCache?.Gosto ?? false,
-                                Image = imagem,
-                                TemLetraDisponivel = TemLrcComConteudo(item)
-                            };
-                        }
+                        music = LerTags(item, fileInfo);
+                        music.VezesTocada = musicaCache?.VezesTocada ?? 0;
+                        music.Gosto = musicaCache?.Gosto ?? false;
 
                         paraSalvar.Add((music, dataModificacaoAtual));
                     }
@@ -138,8 +124,12 @@ namespace KyoneMusic.Services
 
                     if (total % 8 == 0) {
                         List<Music> lote = new List<Music>();
-                        while (lote.Count < 8 && loteUi.TryDequeue(out var m)) lote.Add(m);
-                        if (lote.Count > 0) aoCompletarLote(lote);
+                        while (lote.Count < 8 && loteUi.TryDequeue(out var m)) {
+                            lote.Add(m);
+                        }
+                        if (lote.Count > 0) {
+                            aoCompletarLote(lote);
+                        }
                     }
                 }
                 catch (Exception ex) {
@@ -148,41 +138,52 @@ namespace KyoneMusic.Services
             });
 
             List<Music> restante = new List<Music>();
-            while (loteUi.TryDequeue(out var m)) restante.Add(m);
-            if (restante.Count > 0) aoCompletarLote(restante);
+            while (loteUi.TryDequeue(out var m)) {
+                restante.Add(m);
+            }
+            if (restante.Count > 0) {
+                aoCompletarLote(restante);
+            }
 
             if (!paraSalvar.IsEmpty) {
                 databaseService.SalvarMusicasEmLote(paraSalvar.ToList());
             }
         }
 
+        // Lê SEMPRE do ficheiro (tags, capa, duração, .lrc); só VezesTocada/Gosto vêm da BD
+        private static Music LerTags(string caminho, FileInfo fileInfo)
+        {
+            using TagLib.File tagFile = TagLib.File.Create(caminho);
+
+            byte[] imagem = Array.Empty<byte>();
+            if (tagFile.Tag.Pictures.Length > 0) {
+                imagem = tagFile.Tag.Pictures[0].Data.Data;
+            }
+
+            string titulo = tagFile.Tag.Title ?? Path.GetFileNameWithoutExtension(caminho);
+
+            return new Music
+            {
+                Titulo = TextoHelper.NormalizarTexto(titulo),
+                Artista = tagFile.Tag.FirstPerformer ?? "Unknown",
+                Album = tagFile.Tag.Album ?? "Unknown",
+                Genero = tagFile.Tag.FirstGenre ?? "Unknown",
+                Caminho = caminho,
+                Duracao = tagFile.Properties.Duration,
+                DuracaoArredondada = TimeSpan.FromSeconds((int)tagFile.Properties.Duration.TotalSeconds),
+                DataAdicionado = fileInfo.CreationTimeUtc,
+                Image = imagem,
+                TemLetraDisponivel = TemLrcComConteudo(caminho)
+            };
+        }
+
         public Music? LerMusicaPorCaminho(string caminho)
         {
             try {
-                FileInfo fileInfo = new(caminho);
-
-                using (TagLib.File tagFile = TagLib.File.Create(caminho)) {
-                    byte[] imagem = Array.Empty<byte>();
-
-                    if (tagFile.Tag.Pictures.Length > 0) {
-                        imagem = tagFile.Tag.Pictures[0].Data.Data;
-                    }
-                    string title = tagFile.Tag.Title ?? Path.GetFileNameWithoutExtension(caminho);
-                    return new Music
-                    {
-                        Titulo = TextoHelper.NormalizarTexto(title),
-                        Artista = tagFile.Tag.FirstPerformer ?? "Unknown",
-                        Album = tagFile.Tag.Album ?? "Unknown",
-                        Genero = tagFile.Tag.FirstGenre ?? "Unknown",
-                        Caminho = caminho,
-                        Duracao = tagFile.Properties.Duration,
-                        DuracaoArredondada = TimeSpan.FromSeconds((int)tagFile.Properties.Duration.TotalSeconds),
-                        DataAdicionado = fileInfo.CreationTimeUtc,
-                        VezesTocada = databaseService.ObterVezesTocada(caminho),
-                        Gosto = databaseService.ObterMusicaCache(caminho).Musica?.Gosto ?? false,
-                        Image = imagem
-                    };
-                }
+                Music musica = LerTags(caminho, new FileInfo(caminho));
+                musica.VezesTocada = databaseService.ObterVezesTocada(caminho);
+                musica.Gosto = databaseService.ObterMusicaCache(caminho).Musica?.Gosto ?? false;
+                return musica;
             }
             catch (Exception ex) {
                 Debug.WriteLine($"Erro ao ler o caminho: {ex.Message}");
@@ -190,9 +191,19 @@ namespace KyoneMusic.Services
             }
         }
 
+        private static string CaminhoLrc(string caminhoMusica)
+        {
+            return Path.ChangeExtension(caminhoMusica, ".lrc");
+        }
+
+        private static bool ExtensaoValida(string caminho)
+        {
+            return ExtensoesValidas.Contains(Path.GetExtension(caminho));
+        }
+
         public static bool TemLrcComConteudo(string caminhoMusica)
         {
-            FileInfo lrc = new(Path.ChangeExtension(caminhoMusica, ".lrc"));
+            FileInfo lrc = new(CaminhoLrc(caminhoMusica));
             return lrc.Exists && lrc.Length > 0;
         }
 
@@ -200,81 +211,56 @@ namespace KyoneMusic.Services
 
         public async Task<Letra?> ObterLetra(Music musica, CancellationToken token)
         {
-            string pasta = Path.GetDirectoryName(musica.Caminho)!;
-            string nomeBase = Path.GetFileNameWithoutExtension(musica.Caminho);
-            string caminhoLrcKitsune = Path.Combine(pasta, nomeBase + ".lrc");
+            string caminhoLrcKyone = CaminhoLrc(musica.Caminho);
 
             // 1. .lrc local tem prioridade (edição manual do utilizador)
-            if (File.Exists(caminhoLrcKitsune)) {
+            if (File.Exists(caminhoLrcKyone)) {
                 try {
-                    string conteudo = await File.ReadAllTextAsync(caminhoLrcKitsune, token);
+                    string conteudo = await File.ReadAllTextAsync(caminhoLrcKyone, token);
                     if (!string.IsNullOrEmpty(conteudo)) {
                         musica.TemLetraDisponivel = true;
 
-                        var letra = ParsearLetra(conteudo, FonteLetra.ArquivoLrc, caminhoLrcKitsune);
-                        var (fonte, editada) = _origemLetra.Obter(caminhoLrcKitsune);
+                        var letra = ParsearLetra(conteudo, FonteLetra.ArquivoLrc, caminhoLrcKyone);
+                        var (fonte, editada) = _origemLetra.Obter(caminhoLrcKyone);
                         letra.Fonte = fonte;
                         letra.Editada = editada;
                         return letra;
                     }
                 }
-                catch (OperationCanceledException) { throw; }
+                catch (OperationCanceledException) {
+                    throw;
+                }
                 catch (Exception ex) {
                     Debug.WriteLine($"ERRO ao ler .lrc: {ex.Message}");
                 }
             }
 
             // 2. busca na API LRCLIB
-            try {
-                string? letraLrclib = await BuscarLetraLrclib(musica.Titulo, musica.Artista, musica.Album, musica.Duracao, token);
-                if (!string.IsNullOrWhiteSpace(letraLrclib)) {
-                    token.ThrowIfCancellationRequested();
-                    await File.WriteAllTextAsync(caminhoLrcKitsune, letraLrclib);
-                    musica.TemLetraDisponivel = true;
-                    Debug.WriteLine($"[Letra] {musica.Titulo} - {musica.Artista}: LRCLIB");
-                    _origemLetra.Registar(caminhoLrcKitsune, FonteLetra.Lrclib);   // e FonteLetra.Kugou no outro
-                    return ParsearLetra(letraLrclib, FonteLetra.Lrclib, caminhoLrcKitsune);
-                }
-            }
-            catch (OperationCanceledException) { throw; }
-            catch (Exception ex) {
-                Debug.WriteLine($"ERRO ao buscar letra na LRCLIB: {ex.Message}");
+            Letra? letraFonte = await TentarFonteAsync(
+                () => BuscarLetraLrclib(musica.Titulo, musica.Artista, musica.Album, musica.Duracao, token),
+                FonteLetra.Lrclib, "LRCLIB", musica, caminhoLrcKyone, token);
+            if (letraFonte != null) {
+                return letraFonte;
             }
 
             // 3. busca na API Kugou
-            try {
-                string? letraKugou = await BuscarLetraKugou(musica.Titulo, musica.Artista, musica.Duracao, token);
-                if (!string.IsNullOrWhiteSpace(letraKugou)) {
-                    token.ThrowIfCancellationRequested();
-                    await File.WriteAllTextAsync(caminhoLrcKitsune, letraKugou);
-                    musica.TemLetraDisponivel = true;
-                    Debug.WriteLine($"[Letra] {musica.Titulo} - {musica.Artista}: Kugou");
-                    _origemLetra.Registar(caminhoLrcKitsune, FonteLetra.Kugou);   // e FonteLetra.Kugou no outro
-                    return ParsearLetra(letraKugou, FonteLetra.Kugou, caminhoLrcKitsune);
-                }
-            }
-            catch (OperationCanceledException) { throw; }
-            catch (Exception ex) {
-                Debug.WriteLine($"ERRO ao buscar letra na Kugou: {ex.Message}");
+            letraFonte = await TentarFonteAsync(
+                () => BuscarLetraKugou(musica.Titulo, musica.Artista, musica.Duracao, token),
+                FonteLetra.Kugou, "Kugou", musica, caminhoLrcKyone, token);
+            if (letraFonte != null) {
+                return letraFonte;
             }
 
-            // 2. busca na API lyrics.Ovh
-            try {
-                string? letraOvh = await BuscarLetraOvh(musica, token);
-                if (!string.IsNullOrWhiteSpace(letraOvh)) {
-                    token.ThrowIfCancellationRequested();
-                    await File.WriteAllTextAsync(caminhoLrcKitsune, letraOvh);
-                    musica.TemLetraDisponivel = true;
-                    Debug.WriteLine($"[Letra] {musica.Titulo} - {musica.Artista}: lyricsOvh");
-                    _origemLetra.Registar(caminhoLrcKitsune, FonteLetra.Lrclib);   // e FonteLetra.Kugou no outro
-                    return ParsearLetra(letraOvh, FonteLetra.Lrclib, caminhoLrcKitsune);
-                }
+            // 4. busca na API lyrics.ovh
+            // TODO: trocar FonteLetra.Lrclib por FonteLetra.Ovh quando existir no enum
+            letraFonte = await TentarFonteAsync(
+                () => BuscarLetraOvh(musica, token),
+                FonteLetra.Lrclib, "lyricsOvh", musica, caminhoLrcKyone, token);
+            if (letraFonte != null) {
+                return letraFonte;
             }
-            catch (OperationCanceledException) { throw; }
-            catch (Exception ex) {
-                Debug.WriteLine($"ERRO ao buscar letra na lyricsOvh: {ex.Message}");
-            }
-            // 3. letra embutida na tag do ficheiro de áudio
+
+            // 5. letra embutida na tag do ficheiro de áudio
             Letra? letraEmbutida = await Task.Run(() =>
             {
                 try {
@@ -292,9 +278,33 @@ namespace KyoneMusic.Services
                 return null;
             });
 
-            if (letraEmbutida != null) return letraEmbutida;
+            return letraEmbutida;
+        }
 
-            return null;
+        // Tenta uma fonte online: busca, grava o .lrc ao lado da música e devolve a letra parseada
+        private async Task<Letra?> TentarFonteAsync(Func<Task<string?>> buscar, FonteLetra fonte, string nomeFonte,
+                                                    Music musica, string caminhoLrc, CancellationToken token)
+        {
+            try {
+                string? conteudo = await buscar();
+                if (string.IsNullOrWhiteSpace(conteudo)) {
+                    return null;
+                }
+
+                token.ThrowIfCancellationRequested();
+                await File.WriteAllTextAsync(caminhoLrc, conteudo);
+                musica.TemLetraDisponivel = true;
+                Debug.WriteLine($"[Letra] {musica.Titulo} - {musica.Artista}: {nomeFonte}");
+                _origemLetra.Registar(caminhoLrc, fonte);
+                return ParsearLetra(conteudo, fonte, caminhoLrc);
+            }
+            catch (OperationCanceledException) {
+                throw;
+            }
+            catch (Exception ex) {
+                Debug.WriteLine($"ERRO ao buscar letra na {nomeFonte}: {ex.Message}");
+                return null;
+            }
         }
 
         private Letra ParsearLetra(string conteudo, FonteLetra fonte, string? caminhoOrigem)
@@ -310,12 +320,7 @@ namespace KyoneMusic.Services
             string[] linhas = conteudoNormalizado.Split('\n');
 
             foreach (string linhaBruta in linhas) {
-                string linha = linhaBruta.Trim();
-                if (linha.Length == 0) continue;
-
-                var extraidas = ExtrairLinhasComTempo(linha);
-                if (extraidas.Count > 0)
-                    letra.Linhas.AddRange(extraidas);
+                letra.Linhas.AddRange(ExtrairLinhasComTempo(linhaBruta.Trim()));
             }
 
             if (letra.Linhas.Count > 0) {
@@ -342,21 +347,29 @@ namespace KyoneMusic.Services
             pedido.Headers.UserAgent.ParseAdd(userAgent);
 
             using HttpResponseMessage resposta = await _httpClient.SendAsync(pedido, token);
-            if (!resposta.IsSuccessStatusCode) return null;
+            if (!resposta.IsSuccessStatusCode) {
+                return null;
+            }
 
             return await resposta.Content.ReadAsStringAsync(token);
         }
 
-        private static bool Desconhecido(string valor) =>
-            string.IsNullOrWhiteSpace(valor) || valor.StartsWith("Unknown", StringComparison.OrdinalIgnoreCase);
+        private static bool Desconhecido(string valor)
+        {
+            return string.IsNullOrWhiteSpace(valor) || valor.StartsWith("Unknown", StringComparison.OrdinalIgnoreCase);
+        }
 
         private static string Normalizar(string texto)
         {
             string decomposto = texto.ToLowerInvariant().Normalize(NormalizationForm.FormD);
             var sb = new StringBuilder();
             foreach (char c in decomposto) {
-                if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
-                if (char.IsLetterOrDigit(c)) sb.Append(c);
+                if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) {
+                    continue;
+                }
+                if (char.IsLetterOrDigit(c)) {
+                    sb.Append(c);
+                }
             }
             return sb.ToString();
         }
@@ -365,7 +378,9 @@ namespace KyoneMusic.Services
         {
             var resultado = new List<LinhaLetra>();
             var matches = RegexTimestamp.Matches(linha);
-            if (matches.Count == 0) return resultado;
+            if (matches.Count == 0) {
+                return resultado;
+            }
 
             // texto é tudo depois do ÚLTIMO colchete de timestamp
             var ultimoMatch = matches[^1];
@@ -392,7 +407,9 @@ namespace KyoneMusic.Services
             try {
                 if (!Desconhecido(artista)) {
                     string? letra = await LrclibGet(titulo, artista, album, duracao, token);
-                    if (letra != null) return letra;
+                    if (letra != null) {
+                        return letra;
+                    }
                 }
                 return await LrclibSearch(titulo, artista, duracao, token);
             }
@@ -433,11 +450,14 @@ namespace KyoneMusic.Services
                          $"&artist_name={Uri.EscapeDataString(artista)}" +
                          $"&duration={(int)Math.Round(duracao.TotalSeconds)}";
 
-            if (!Desconhecido(album))
+            if (!Desconhecido(album)) {
                 url += $"&album_name={Uri.EscapeDataString(album)}";
+            }
 
-            string? json = await LerJsonAsync(url, UserAgentKitsune, token);
-            if (json == null) return null;
+            string? json = await LerJsonAsync(url, UserAgentKyone, token);
+            if (json == null) {
+                return null;
+            }
 
             using JsonDocument doc = JsonDocument.Parse(json);
             return ExtrairLetraLrclib(doc.RootElement);
@@ -447,27 +467,39 @@ namespace KyoneMusic.Services
         {
             string url = $"https://lrclib.net/api/search?track_name={Uri.EscapeDataString(titulo)}";
 
-            if (!Desconhecido(artista)) { url += $"&artist_name={Uri.EscapeDataString(artista)}"; }
+            if (!Desconhecido(artista)) {
+                url += $"&artist_name={Uri.EscapeDataString(artista)}";
+            }
 
-            string? json = await LerJsonAsync(url, UserAgentKitsune, token);
+            string? json = await LerJsonAsync(url, UserAgentKyone, token);
 
-            if (json == null) return null;
+            if (json == null) {
+                return null;
+            }
 
             using JsonDocument doc = JsonDocument.Parse(json);
-            if (doc.RootElement.ValueKind != JsonValueKind.Array) return null;
+            if (doc.RootElement.ValueKind != JsonValueKind.Array) {
+                return null;
+            }
 
             string? melhorLetra = null;
             bool melhorSincronizada = false;
             double melhorDif = double.MaxValue;
 
             foreach (JsonElement item in doc.RootElement.EnumerateArray()) {
-                if (!item.TryGetProperty("duration", out JsonElement durEl) || durEl.ValueKind != JsonValueKind.Number) continue;
+                if (!item.TryGetProperty("duration", out JsonElement durEl) || durEl.ValueKind != JsonValueKind.Number) {
+                    continue;
+                }
 
                 double dif = Math.Abs(durEl.GetDouble() - duracao.TotalSeconds);
-                if (dif > ToleranciaSegundos) continue;
+                if (dif > ToleranciaSegundos) {
+                    continue;
+                }
 
                 string? letra = ExtrairLetraLrclib(item);
-                if (letra == null) continue;
+                if (letra == null) {
+                    continue;
+                }
 
                 bool sincronizada = item.TryGetProperty("syncedLyrics", out JsonElement s) &&
                                     s.ValueKind == JsonValueKind.String &&
@@ -497,7 +529,9 @@ namespace KyoneMusic.Services
 
             try {
                 string? jsonBusca = await LerJsonAsync(urlBusca, UserAgentBrowser, token);
-                if (jsonBusca == null) return null;
+                if (jsonBusca == null) {
+                    return null;
+                }
 
                 (string Id, string AccessKey)? candidato = EscolherCandidatoKugou(jsonBusca, titulo, artista, duracao);
                 if (candidato == null) {
@@ -511,7 +545,9 @@ namespace KyoneMusic.Services
                                   $"&fmt=lrc&charset=utf8";
 
                 string? jsonLetra = await LerJsonAsync(urlLetra, UserAgentBrowser, token);
-                if (jsonLetra == null) return null;
+                if (jsonLetra == null) {
+                    return null;
+                }
 
                 using JsonDocument doc = JsonDocument.Parse(jsonLetra);
                 if (doc.RootElement.TryGetProperty("content", out JsonElement contentEl) &&
@@ -536,8 +572,9 @@ namespace KyoneMusic.Services
             bool artistaConhecido = !Desconhecido(artista);
 
             using JsonDocument doc = JsonDocument.Parse(json);
-            if (!doc.RootElement.TryGetProperty("candidates", out JsonElement candEl) ||
-                candEl.ValueKind != JsonValueKind.Array) return null;
+            if (!doc.RootElement.TryGetProperty("candidates", out JsonElement candEl) || candEl.ValueKind != JsonValueKind.Array) {
+                return null;
+            }
 
             (string Id, string AccessKey)? melhor = null;
             int melhorPontos = -1;
@@ -546,21 +583,28 @@ namespace KyoneMusic.Services
             foreach (JsonElement c in candEl.EnumerateArray()) {
                 string? id = LerTexto(c, "id");
                 string? chave = LerTexto(c, "accesskey");
-                if (id == null || chave == null) continue;
+                if (id == null || chave == null) {
+                    continue;
+                }
 
                 // duração em ms
-                if (!c.TryGetProperty("duration", out JsonElement durEl) ||
-                    durEl.ValueKind != JsonValueKind.Number) continue;
+                if (!c.TryGetProperty("duration", out JsonElement durEl) || durEl.ValueKind != JsonValueKind.Number) {
+                    continue;
+                }
 
                 double dif = Math.Abs(durEl.GetDouble() / 1000.0 - duracao.TotalSeconds);
-                if (dif > ToleranciaSegundos) continue;
+                if (dif > ToleranciaSegundos) {
+                    continue;
+                }
 
                 bool tituloOk = Confere(LerTexto(c, "song"), tituloNorm);
                 bool artistaOk = artistaConhecido && Confere(LerTexto(c, "singer"), artistaNorm);
                 int pontos = ( tituloOk ? 1 : 0 ) + ( artistaOk ? 1 : 0 );
 
                 // nada bate (ex.: kanji vs romaji): só aceita com duração quase idêntica
-                if (pontos == 0 && dif > ToleranciaSoDuracao) continue;
+                if (pontos == 0 && dif > ToleranciaSoDuracao) {
+                    continue;
+                }
 
                 if (pontos > melhorPontos || ( pontos == melhorPontos && dif < melhorDif )) {
                     melhor = (id, chave);
@@ -574,7 +618,8 @@ namespace KyoneMusic.Services
 
         private static string? LerTexto(JsonElement el, string nome)
         {
-            if (!el.TryGetProperty(nome, out JsonElement v)) return null;
+            if (!el.TryGetProperty(nome, out JsonElement v))
+                return null;
             return v.ValueKind switch
             {
                 JsonValueKind.String => v.GetString(),
@@ -585,7 +630,9 @@ namespace KyoneMusic.Services
 
         private static bool Confere(string? texto, string normEsperado)
         {
-            if (texto == null || normEsperado.Length == 0) return false;
+            if (texto == null || normEsperado.Length == 0) {
+                return false;
+            }
             string n = Normalizar(texto);
             return n.Length > 0 && ( n.Contains(normEsperado) || normEsperado.Contains(n) );
         }
@@ -594,22 +641,30 @@ namespace KyoneMusic.Services
 
         private async Task<string?> BuscarLetraOvh(Music musica, CancellationToken token)
         {
-            if (musica.Artista.StartsWith("Unknown") || string.IsNullOrWhiteSpace(musica.Titulo))
+            if (Desconhecido(musica.Artista) || string.IsNullOrWhiteSpace(musica.Titulo)) {
                 return null;
+            }
 
-            var url = $"https://api.lyrics.ovh/v1/{Uri.EscapeDataString(musica.Artista)}/{Uri.EscapeDataString(musica.Titulo)}";
+            string url = $"https://api.lyrics.ovh/v1/{Uri.EscapeDataString(musica.Artista)}/{Uri.EscapeDataString(musica.Titulo)}";
+
             try {
-                using var resp = await _httpClient.GetAsync(url, token);
-                if (!resp.IsSuccessStatusCode) return null; // 404 = sem letra
+                string? json = await LerJsonAsync(url, UserAgentKyone, token);
+                if (json == null) {
+                    return null; // 404 = sem letra
+                }
 
-                using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(token));
-                if (!doc.RootElement.TryGetProperty("lyrics", out var l)) return null;
+                using JsonDocument doc = JsonDocument.Parse(json);
+                if (!doc.RootElement.TryGetProperty("lyrics", out JsonElement l)) {
+                    return null;
+                }
 
-                var texto = l.GetString()?.Trim();
+                string? texto = l.GetString()?.Trim();
                 return string.IsNullOrEmpty(texto) ? null : texto;
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
-            catch { return null; }
+            catch {
+                return null;
+            }
         }
 
         // ───────────────────────────── Biblioteca ─────────────────────────────
@@ -618,12 +673,11 @@ namespace KyoneMusic.Services
         {
             var pastasValidas = pastas.Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
             var emFalta = pastasValidas.Where(p => !Directory.Exists(p)).ToList();
-            if (emFalta.Count > 0) PastasEmFalta?.Invoke(emFalta);
+            if (emFalta.Count > 0) {
+                PastasEmFalta?.Invoke(emFalta);
+            }
 
-            Dictionary<string, (Music Musica, long DataModificacao)> cacheCompleto =
-                pastasValidas.Any(Directory.Exists)
-                    ? databaseService.ObterTodoCache()
-                    : new Dictionary<string, (Music Musica, long DataModificacao)>();
+            Dictionary<string, (Music Musica, long DataModificacao)> cacheCompleto = pastasValidas.Any(Directory.Exists) ? databaseService.ObterTodoCache() : new Dictionary<string, (Music Musica, long DataModificacao)>();
 
             List<Music> todasMusicas = await Task.Run(() =>
             {
@@ -657,41 +711,30 @@ namespace KyoneMusic.Services
 
         private void AtualizarMusicas(List<Music> novasOrdenadas)
         {
-            var existentes = new Dictionary<string, Music>(
-                Musicas.Count,
-                StringComparer.Ordinal);
+            var existentes = new Dictionary<string, Music>(Musicas.Count, StringComparer.Ordinal);
 
             foreach (Music musica in Musicas) {
-                if (!existentes.ContainsKey(musica.Caminho))
+                if (!existentes.ContainsKey(musica.Caminho)) {
                     existentes.Add(musica.Caminho, musica);
+                }
             }
 
             bool mesmaOrdem = Musicas.Count == novasOrdenadas.Count;
 
             for (int i = 0; mesmaOrdem && i < novasOrdenadas.Count; i++) {
-                Music musicaDesejada = existentes.TryGetValue(
-                    novasOrdenadas[i].Caminho,
-                    out Music? musicaExistente)
-                        ? musicaExistente
-                        : novasOrdenadas[i];
+                Music musicaDesejada = existentes.TryGetValue(novasOrdenadas[i].Caminho, out Music? musicaExistente) ? musicaExistente : novasOrdenadas[i];
 
                 if (!ReferenceEquals(Musicas[i], musicaDesejada))
                     mesmaOrdem = false;
             }
 
-            if (mesmaOrdem) return;
-
-            Musicas.Clear();
-
-            foreach (Music nova in novasOrdenadas) {
-                Music musica = existentes.TryGetValue(
-                    nova.Caminho,
-                    out Music? musicaExistente)
-                        ? musicaExistente
-                        : nova;
-
-                Musicas.Add(musica);
+            if (mesmaOrdem) {
+                return;
             }
+
+            List<Music> atualizadas = novasOrdenadas.Select(nova => existentes.TryGetValue(nova.Caminho, out Music? existente) ? existente : nova).ToList();
+
+            Musicas.SubstituirTudo(atualizadas);
         }
 
         public void IniciarMonitorizacao(IEnumerable<string> pastas)
@@ -699,20 +742,26 @@ namespace KyoneMusic.Services
             PararMonitorizacao();
 
             foreach (string pasta in pastas.Where(p => !string.IsNullOrWhiteSpace(p) && Directory.Exists(p))) {
-                var watcher = new FileSystemWatcher(pasta)
-                {
-                    EnableRaisingEvents = true,
-                    NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.CreationTime
-                };
-
-                watcher.Created += Watcher_Created;
-                watcher.Changed += Watcher_Changed;
-                watcher.Deleted += Watcher_Deleted;
-                watcher.Renamed += Watcher_Renamed;
-                watcher.Error += Watcher_Error;
-
-                _watchers.Add(watcher);
+                CriarWatcher(pasta);
             }
+        }
+
+        private void CriarWatcher(string pasta)
+        {
+            var watcher = new FileSystemWatcher(pasta)
+            {
+                InternalBufferSize = 64 * 1024,
+                NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.CreationTime
+            };
+
+            watcher.Created += Watcher_Created;
+            watcher.Changed += Watcher_Changed;
+            watcher.Deleted += Watcher_Deleted;
+            watcher.Renamed += Watcher_Renamed;
+            watcher.Error += Watcher_Error;
+
+            watcher.EnableRaisingEvents = true;
+            _watchers.Add(watcher);
         }
 
         public void PararMonitorizacao()
@@ -724,8 +773,9 @@ namespace KyoneMusic.Services
 
             _watchers.Clear();
 
-            foreach (CancellationTokenSource cts in _alteracoesPendentes.Values)
+            foreach (CancellationTokenSource cts in _alteracoesPendentes.Values) {
                 cts.Cancel();
+            }
 
             _alteracoesPendentes.Clear();
         }
@@ -737,21 +787,33 @@ namespace KyoneMusic.Services
             AtualizarMusicas(ordenadas);
         }
 
+        private Music? ProcurarPorCaminho(string caminho)
+        {
+            return Musicas.FirstOrDefault(m => string.Equals(m.Caminho, caminho, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Extensão válida + ficheiro livre + leitura dos dados reais do ficheiro
+        private async Task<Music?> LerNovaMusicaAsync(string caminho)
+        {
+            if (!ExtensaoValida(caminho) || !await AguardarArquivoLivreAsync(caminho)) {
+                return null;
+            }
+
+            return LerMusicaPorCaminho(caminho);
+        }
+
         private async void Watcher_Created(object sender, FileSystemEventArgs e)
         {
-            if (!ExtensoesValidas.Contains(Path.GetExtension(e.FullPath))) return;
+            Music? musica = await LerNovaMusicaAsync(e.FullPath);
+            if (musica == null) {
+                return;
+            }
 
-            bool disponivel = await AguardarArquivoLivreAsync(e.FullPath);
-            if (!disponivel) return;
-
-            Music? musica = LerMusicaPorCaminho(e.FullPath);
-            if (musica == null) return;
             databaseService.SalvarMusicaCompleta(musica, new FileInfo(e.FullPath).LastWriteTimeUtc.Ticks);
 
             Application.Current.Dispatcher.Invoke(() =>
             {
-                bool jaExiste = Musicas.Any(m => string.Equals(m.Caminho, musica.Caminho, StringComparison.OrdinalIgnoreCase));
-                if (!jaExiste) {
+                if (ProcurarPorCaminho(musica.Caminho) == null) {
                     Musicas.Add(musica);
                     ReordenarMusicas();
                 }
@@ -762,24 +824,20 @@ namespace KyoneMusic.Services
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
-                Music? musicaAntiga = Musicas.FirstOrDefault(m => string.Equals(m.Caminho, e.OldFullPath, StringComparison.OrdinalIgnoreCase));
-                if (musicaAntiga != null)
+                Music? musicaAntiga = ProcurarPorCaminho(e.OldFullPath);
+                if (musicaAntiga != null) {
                     Musicas.Remove(musicaAntiga);
+                }
             });
 
-            string extensao = Path.GetExtension(e.FullPath).ToLowerInvariant();
-            if (!ExtensoesValidas.Select(ext => ext.ToLowerInvariant()).Contains(extensao)) return;
-
-            bool disponivel = await AguardarArquivoLivreAsync(e.FullPath);
-            if (!disponivel) return;
-
-            Music? musicaNova = LerMusicaPorCaminho(e.FullPath);
-            if (musicaNova == null) return;
+            Music? musicaNova = await LerNovaMusicaAsync(e.FullPath);
+            if (musicaNova == null) {
+                return;
+            }
 
             Application.Current.Dispatcher.Invoke(() =>
             {
-                bool jaExiste = Musicas.Any(m => string.Equals(m.Caminho, musicaNova.Caminho, StringComparison.OrdinalIgnoreCase));
-                if (!jaExiste) {
+                if (ProcurarPorCaminho(musicaNova.Caminho) == null) {
                     Musicas.Add(musicaNova);
                     databaseService.SalvarMusicaCompleta(musicaNova, new FileInfo(e.FullPath).LastWriteTimeUtc.Ticks);
                     ReordenarMusicas();
@@ -791,63 +849,68 @@ namespace KyoneMusic.Services
         {
             Application.Current.Dispatcher.Invoke(() =>
             {
-                Music? musica = Musicas.FirstOrDefault(m => string.Equals(m.Caminho, e.FullPath, StringComparison.OrdinalIgnoreCase));
-                if (musica != null) Musicas.Remove(musica);
+                Music? musica = ProcurarPorCaminho(e.FullPath);
+                if (musica != null)
+                    Musicas.Remove(musica);
                 ReordenarMusicas();
             });
         }
 
         private void Watcher_Error(object sender, ErrorEventArgs e)
         {
-            if (sender is FileSystemWatcher watcher) {
-                watcher.EnableRaisingEvents = false;
-                watcher.Dispose();
-                _watchers.Remove(watcher);
+            if (sender is not FileSystemWatcher watcher) {
+                return;
+            }
+
+            string pasta = watcher.Path;
+            watcher.EnableRaisingEvents = false;
+            watcher.Dispose();
+            _watchers.Remove(watcher);
+
+            if (Directory.Exists(pasta)) {
+                CriarWatcher(pasta);
             }
         }
 
         private async void Watcher_Changed(object sender, FileSystemEventArgs e)
         {
-            if (!ExtensoesValidas.Contains(Path.GetExtension(e.FullPath)))
+            if (!ExtensaoValida(e.FullPath)) {
                 return;
+            }
 
             CancellationTokenSource novoCts = new();
-            CancellationTokenSource? anterior =
-                _alteracoesPendentes.AddOrUpdate(
-                    e.FullPath,
-                    novoCts,
-                    (_, existente) =>
-                    {
-                        existente.Cancel();
-                        existente.Dispose();
-                        return novoCts;
-                    });
+
+            // regista este evento e cancela o anterior do mesmo ficheiro (debounce)
+            _alteracoesPendentes.AddOrUpdate(e.FullPath, novoCts, (_, antigo) =>
+            {
+                try {
+                    antigo.Cancel();
+                }
+                catch (ObjectDisposedException) {
+                }
+                return novoCts;
+            });
 
             try {
                 await Task.Delay(500, novoCts.Token);
 
-                if (!await AguardarArquivoLivreAsync(e.FullPath))
+                if (!await AguardarArquivoLivreAsync(e.FullPath)) {
                     return;
+                }
 
                 Music? musicaAtualizada = LerMusicaPorCaminho(e.FullPath);
 
-                if (musicaAtualizada == null)
+                if (musicaAtualizada == null) {
                     return;
+                }
 
-                long dataModificacao =
-                    new FileInfo(e.FullPath).LastWriteTimeUtc.Ticks;
+                long dataModificacao = new FileInfo(e.FullPath).LastWriteTimeUtc.Ticks;
 
-                databaseService.SalvarMusicaCompleta(
-                    musicaAtualizada,
-                    dataModificacao);
+                databaseService.SalvarMusicaCompleta(musicaAtualizada, dataModificacao);
 
                 Application.Current.Dispatcher.Invoke(() =>
                 {
-                    Music? musicaExistente = Musicas.FirstOrDefault(m =>
-                        string.Equals(
-                            m.Caminho,
-                            musicaAtualizada.Caminho,
-                            StringComparison.OrdinalIgnoreCase));
+                    Music? musicaExistente = ProcurarPorCaminho(musicaAtualizada.Caminho);
 
                     if (musicaExistente == null) {
                         Musicas.Add(musicaAtualizada);
@@ -858,11 +921,9 @@ namespace KyoneMusic.Services
                         musicaExistente.Album = musicaAtualizada.Album;
                         musicaExistente.Genero = musicaAtualizada.Genero;
                         musicaExistente.Duracao = musicaAtualizada.Duracao;
-                        musicaExistente.DuracaoArredondada =
-                            musicaAtualizada.DuracaoArredondada;
+                        musicaExistente.DuracaoArredondada = musicaAtualizada.DuracaoArredondada;
                         musicaExistente.Image = musicaAtualizada.Image;
-                        musicaExistente.TemLetraDisponivel =
-                            musicaAtualizada.TemLetraDisponivel;
+                        musicaExistente.TemLetraDisponivel = musicaAtualizada.TemLetraDisponivel;
                     }
 
                     ReordenarMusicas();
@@ -871,18 +932,11 @@ namespace KyoneMusic.Services
             catch (OperationCanceledException) {
             }
             catch (Exception ex) {
-                Debug.WriteLine(
-                    $"Erro ao atualizar ficheiro '{e.FullPath}': {ex}");
+                Debug.WriteLine($"Erro ao atualizar ficheiro '{e.FullPath}': {ex}");
             }
             finally {
-                if (_alteracoesPendentes.TryGetValue(
-                        e.FullPath,
-                        out CancellationTokenSource? atual) &&
-                    ReferenceEquals(atual, novoCts)) {
-                    _alteracoesPendentes.TryRemove(
-                        e.FullPath,
-                        out CancellationTokenSource? removido);
-
+                if (_alteracoesPendentes.TryGetValue(e.FullPath, out CancellationTokenSource? atual) && ReferenceEquals(atual, novoCts)) {
+                    _alteracoesPendentes.TryRemove(e.FullPath, out CancellationTokenSource? removido);
                     removido?.Dispose();
                 }
             }
@@ -904,20 +958,16 @@ namespace KyoneMusic.Services
 
         public async Task GarantirBibliotecaCarregadaAsync(IEnumerable<string> pastas, bool forcar = false)
         {
-            if (!await _carregamentoSemaphore.WaitAsync(0))
+            if (!await _carregamentoSemaphore.WaitAsync(0)) {
                 return;
+            }
 
             try {
-                if (_inicializado && !forcar)
+                if (_inicializado && !forcar) {
                     return;
-
+                }
                 Configuracao config = _configuracaoService.CarregarConfiguracao();
-
-                await CarregarBibliotecaAsync(
-                    pastas,
-                    config.OrdemMusicList,
-                    config.OrdemDescendente);
-
+                await CarregarBibliotecaAsync(pastas, config.OrdemMusicList, config.OrdemDescendente);
                 IniciarMonitorizacao(pastas);
                 _inicializado = true;
             }
@@ -971,7 +1021,8 @@ namespace KyoneMusic.Services
         public async Task SalvarLetra(string caminhoLrc, string texto)
         {
             // texto vazio e ficheiro inexistente: não cria um .lrc vazio
-            if (string.IsNullOrWhiteSpace(texto) && !File.Exists(caminhoLrc)) return;
+            if (string.IsNullOrWhiteSpace(texto) && !File.Exists(caminhoLrc))
+                return;
 
             string tmp = caminhoLrc + ".tmp";
 
@@ -984,7 +1035,8 @@ namespace KyoneMusic.Services
                     File.Move(tmp, caminhoLrc);
             }
             catch {
-                if (File.Exists(tmp)) File.Delete(tmp);
+                if (File.Exists(tmp))
+                    File.Delete(tmp);
                 throw;
             }
         }

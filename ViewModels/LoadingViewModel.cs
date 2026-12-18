@@ -4,6 +4,7 @@ using KyoneMusic.Services;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Diagnostics;
 
 namespace KyoneMusic.ViewModels
 {
@@ -37,15 +38,18 @@ namespace KyoneMusic.ViewModels
 
         private async Task Carregar()
         {
-            await Task.Run(() =>
-            {
-                databaseService.IniciarDatabase();
-                databaseService.LimparMusicasOrfas();
-            });
-            Configuracao configAtual = configService.CarregarConfiguracao();
-            configService.GuardarConfiguracao(configAtual);
-            await Task.Delay(500);
-            Terminado?.Invoke();
+            try {
+                await Task.Run(() =>
+                {
+                    Configuracao configAtual = configService.CarregarConfiguracao();
+                    configService.GuardarConfiguracao(configAtual);
+                    databaseService.LimparMusicasOrfas();
+                });
+                Terminado?.Invoke();
+            }
+            catch (Exception ex) {
+                Debug.WriteLine(ex);
+            }
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

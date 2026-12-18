@@ -7,189 +7,264 @@
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:vwp="clr-namespace:WpfToolkit.Controls;assembly=VirtualizingWrapPanel"
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:controls="clr-namespace:KyoneMusic.Views.Controls"
              xmlns:behaviors="clr-namespace:KyoneMusic.Behaviors"
              xmlns:shellpages="clr-namespace:KyoneMusic.ViewModels.ShellPages"
              d:DataContext="{d:DesignInstance Type=shellpages:AlbunsPageViewModel}"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900">
-
-    <Grid Style="{StaticResource TransicaoEntrada}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="100*" />
+        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
-            <RowDefinition Height="60" />
-            <RowDefinition Height="*" />
+            <RowDefinition Height="100*" />
+            <RowDefinition Height="auto" />
         </Grid.RowDefinitions>
+        <!-- ===== PAINEL LATERAL: capa + controlos ===== -->
 
-        <TextBlock Grid.Row="0"
-                   Text="{DynamicResource Str_Albuns}"
-                   Style="{StaticResource TitleMain}" />
-        <Grid Grid.Row="1">
+        <Grid Grid.Column="0" Grid.Row="0" ClipToBounds="True">
             <Grid.Style>
                 <Style TargetType="Grid">
-                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Setter Property="Width" Value="0" />
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="Visibility" Value="Visible"/>
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding Albuns.Count}" Value="0">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Grid.Style>
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <iconPacks:PackIconPhosphorIcons Kind="VinylRecord" HorizontalAlignment="Center" Width="50" Height="50" Foreground="{DynamicResource TextMutedBrush}" />
-                <TextBlock Text="{DynamicResource Str_SemAlbuns}" Foreground="{DynamicResource TextMutedBrush}" FontSize="14" Margin="0,8" />
-            </StackPanel>
-        </Grid>
-        <Grid Grid.Row="1">
-            <Grid.Style>
-                <Style TargetType="Grid">
-                    <Setter Property="Visibility" Value="Visible" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Albuns.Count}" Value="0">
+
+                        <DataTrigger Binding="{Binding Shell.ModoControleHorizontal}" Value="true">
                             <Setter Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
+
+                        <DataTrigger Binding="{Binding PlayerViewModel.MusicaAtual, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}" Value="Visible">
+                            <Setter Property="Width" Value="400" />
+                            <Setter Property="Margin" Value="0,0,16,0" />
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Width"
+                                                         From="400" To="0"
+                                                         Duration="0:0:0.25"
+                                                         FillBehavior="Stop">
+                                            <DoubleAnimation.EasingFunction>
+                                                <QuadraticEase EasingMode="EaseIn" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="100*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <ItemsControl Grid.Column="0" Margin="10" ItemsSource="{Binding Albuns}"
-                          ScrollViewer.CanContentScroll="True"
-                          ScrollViewer.VerticalScrollBarVisibility="Auto">
-                <i:Interaction.Behaviors>
-                    <behaviors:ScrollGrupoViewBehavior ScrollToItem="{Binding GrupoParaScroll}" />
-                </i:Interaction.Behaviors>
+            <controls:PlayerVerticalControl />
+        </Grid>
+        <Grid Grid.Column="1" Grid.Row="0" Style="{StaticResource TransicaoEntrada}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-                <ItemsControl.Template>
-                    <ControlTemplate TargetType="ItemsControl">
-                        <ScrollViewer Focusable="False"
-                                      Template="{StaticResource MeuScrollViewer}">
-                            <ItemsPresenter />
-                        </ScrollViewer>
-                    </ControlTemplate>
-                </ItemsControl.Template>
+            <TextBlock Grid.Row="0"
+                       Text="{DynamicResource Str_Albuns}"
+                       Style="{StaticResource TitleMain}" />
+            <Grid Grid.Row="1">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Albuns.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <iconPacks:PackIconPhosphorIcons Kind="VinylRecord" HorizontalAlignment="Center" Width="50" Height="50" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{DynamicResource Str_SemAlbuns}" Foreground="{DynamicResource TextMutedBrush}" FontSize="14" Margin="0,8" />
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Visible" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Albuns.Count}" Value="0">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="100*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ItemsControl Grid.Column="0" Margin="10" ItemsSource="{Binding Albuns}"
+                              ScrollViewer.CanContentScroll="True"
+                              VirtualizingPanel.ScrollUnit="Pixel"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <i:Interaction.Behaviors>
+                        <behaviors:ScrollGrupoViewBehavior ScrollToItem="{Binding GrupoParaScroll}" />
+                    </i:Interaction.Behaviors>
 
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <vwp:VirtualizingWrapPanel ItemSize="332,132" StretchItems="True" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
+                    <ItemsControl.Template>
+                        <ControlTemplate TargetType="ItemsControl">
+                            <ScrollViewer Focusable="False"
+                                          Template="{StaticResource MeuScrollViewer}">
+                                <ItemsPresenter />
+                            </ScrollViewer>
+                        </ControlTemplate>
+                    </ItemsControl.Template>
 
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border  Height="120" Margin="6"
-                                CornerRadius="16"
-                                ClipToBounds="True"
-                                Style="{StaticResource BorderClip}"
-                                BorderThickness="0"
-                                Background="Transparent"
-                                Cursor="Hand">
-                            <Border.InputBindings>
-                                <MouseBinding Gesture="LeftClick"
-                                              Command="{Binding DataContext.AbrirAlbumCommand,
-                                              RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                              CommandParameter="{Binding}" />
-                            </Border.InputBindings>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <vwp:VirtualizingWrapPanel ItemSize="332,132" StretchItems="True" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
 
-                            <Grid>
-                                <Grid Background="{DynamicResource SurfaceOverlayBrush}" Opacity="1" />
-                                <Grid Margin="8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="60*" />
-                                    </Grid.ColumnDefinitions>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border  Height="120" Margin="6"
+                                    CornerRadius="16"
+                                    ClipToBounds="True"
+                                    Style="{StaticResource BorderClip}"
+                                    BorderThickness="0"
+                                    Background="Transparent"
+                                    Cursor="Hand" MouseLeftButtonUp="AbrirAlbum_MouseLeftButtonUp">
 
-                                    <!-- Capa -->
-                                    <Border Grid.Column="0" CornerRadius="8" Width="100" Height="100"
-                                            Background="{DynamicResource SurfaceRaisedBrush}"
-                                            Style="{StaticResource BorderClip}"
-                                            ClipToBounds="True">
-                                        <Grid>
-                                            <Image Source="{Binding Capa, Converter={StaticResource BytesParaImagemConverter}, ConverterParameter=200}"
-                                                   Stretch="UniformToFill"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center" />
-                                            <iconPacks:PackIconPhosphorIcons Kind="VinylRecord"
-                                                                             Width="45" Height="45"
-                                                                             Foreground="{DynamicResource TextMutedBrush}"
-                                                                             HorizontalAlignment="Center"
-                                                                             VerticalAlignment="Center"
-                                                                             Visibility="{Binding Capa, Converter={StaticResource NullToVisibilityConverter}}" />
+                                <Grid>
+                                    <Grid Background="{DynamicResource SurfaceOverlayBrush}" Opacity="1" />
+                                    <Grid Margin="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="60*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Capa -->
+                                        <Border Grid.Column="0" CornerRadius="8" Width="100" Height="100"
+                                                Background="{DynamicResource SurfaceRaisedBrush}"
+                                                Style="{StaticResource BorderClip}"
+                                                ClipToBounds="True">
+                                            <Grid>
+                                                <Image Source="{Binding Capa, Converter={StaticResource BytesParaImagemConverter}, ConverterParameter=200}"
+                                                       Stretch="UniformToFill"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                                <iconPacks:PackIconPhosphorIcons Kind="VinylRecord"
+                                                                                 Width="45" Height="45"
+                                                                                 Foreground="{DynamicResource TextMutedBrush}"
+                                                                                 HorizontalAlignment="Center"
+                                                                                 VerticalAlignment="Center"
+                                                                                 Visibility="{Binding Capa, Converter={StaticResource NullToVisibilityConverter}}" />
+                                            </Grid>
+                                        </Border>
+
+                                        <Grid Grid.Column="1" Margin="16,0,0,0">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Nome}"
+                                                           FontSize="16" FontWeight="SemiBold"
+                                                           HorizontalAlignment="Left"
+                                                           TextAlignment="Left"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Margin="0,8,40,4" />
+                                                <TextBlock Text="{Binding NumMusicas}"
+                                                           FontSize="12"
+                                                           FontFamily="{DynamicResource FonteUIMedium}"
+                                                           Foreground="{DynamicResource TextMutedBrush}" />
+
+                                                <ItemsControl ItemsSource="{Binding ListaMusicas}" Margin="0,5">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Orientation="Horizontal" Margin="0,4">
+                                                                <iconPacks:PackIconPhosphorIcons Kind="MusicNotes" Width="12" Height="12"
+                                                                                                 Foreground="{DynamicResource TextMutedBrush}" />
+                                                                <TextBlock Margin="8,0" Text="{Binding}" MaxWidth="140"
+                                                                           FontSize="12" TextTrimming="CharacterEllipsis"
+                                                                           Foreground="{DynamicResource TextMutedBrush}" />
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
                                         </Grid>
-                                    </Border>
-
-                                    <Grid Grid.Column="1" Margin="16,0,0,0">
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Nome}"
-                                                       FontSize="16" FontWeight="SemiBold"
-                                                       HorizontalAlignment="Left"
-                                                       TextAlignment="Left"
-                                                       Foreground="{DynamicResource TextPrimaryBrush}"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       Margin="0,8,40,4" />
-                                            <TextBlock Text="{Binding NumMusicas}"
-                                                       FontSize="12"
-                                                       FontFamily="{DynamicResource FonteUIMedium}"
-                                                       Foreground="{DynamicResource TextMutedBrush}" />
-
-                                            <ItemsControl ItemsSource="{Binding ListaMusicas}" Margin="0,5">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <StackPanel Orientation="Horizontal" Margin="0,4">
-                                                            <iconPacks:PackIconPhosphorIcons Kind="MusicNotes" Width="12" Height="12"
-                                                                                             Foreground="{DynamicResource TextMutedBrush}" />
-                                                            <TextBlock Margin="8,0" Text="{Binding}" MaxWidth="140"
-                                                                       FontSize="12" TextTrimming="CharacterEllipsis"
-                                                                       Foreground="{DynamicResource TextMutedBrush}" />
-                                                        </StackPanel>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </StackPanel>
                                     </Grid>
                                 </Grid>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <Border Grid.Column="1" CornerRadius="8,0,0,8" VerticalAlignment="Center"
-                    Style="{DynamicResource BorderClip}">
-                <Grid ClipToBounds="True">
-                    <Grid Background="{DynamicResource SurfaceOverlayBrush}" Opacity="0.65"></Grid>
-                    <ItemsControl ItemsSource="{Binding Alfabeto}"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center" Width="30" Padding="0,6">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding}" FontSize="12" Width="25" Height="14" TextAlignment="Center"
-                                           FontFamily="{DynamicResource FonteUISemiBold}"
-                                           HorizontalAlignment="Center" Cursor="Hand" Margin="0,5,0,0">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground"
-                                                    Value="{DynamicResource TextMutedBrush}" />
-                                            <Style.Triggers>
-                                                <Trigger Property="IsMouseOver"
-                                                         Value="True">
-                                                    <Setter Property="Foreground"
-                                                            Value="{DynamicResource TextPrimaryBrush}" />
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                    <i:Interaction.Triggers>
-                                        <i:EventTrigger EventName="MouseLeftButtonDown">
-                                            <i:InvokeCommandAction Command="{Binding DataContext.SaltarParaLetraCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                                   CommandParameter="{Binding}" />
-                                        </i:EventTrigger>
-                                    </i:Interaction.Triggers>
-                                </TextBlock>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Grid>
-            </Border>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Grid.Column="1" CornerRadius="8,0,0,8" VerticalAlignment="Center"
+                        Style="{DynamicResource BorderClip}">
+                    <Grid ClipToBounds="True">
+                        <Grid Background="{DynamicResource SurfaceOverlayBrush}" Opacity="0.65"></Grid>
+                        <ItemsControl ItemsSource="{Binding Alfabeto}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" Width="30" Padding="0,6">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontSize="12" Width="25" Height="14" TextAlignment="Center"
+                                               FontFamily="{DynamicResource FonteUISemiBold}"
+                                               HorizontalAlignment="Center" Cursor="Hand" Margin="0,5,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground"
+                                                        Value="{DynamicResource TextMutedBrush}" />
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver"
+                                                             Value="True">
+                                                        <Setter Property="Foreground"
+                                                                Value="{DynamicResource TextPrimaryBrush}" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                        <i:Interaction.Triggers>
+                                            <i:EventTrigger EventName="MouseLeftButtonDown">
+                                                <i:InvokeCommandAction Command="{Binding DataContext.SaltarParaLetraCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                       CommandParameter="{Binding}" />
+                                            </i:EventTrigger>
+                                        </i:Interaction.Triggers>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+        <Grid Grid.Column="1" Grid.Row="1" ClipToBounds="True">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Height" Value="0" />
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Shell.ModoControleHorizontal}" Value="true">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding PlayerViewModel.MusicaAtual, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}" Value="Visible">
+                            <Setter Property="Height" Value="100" />
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Height"
+                                                         From="100" To="0"
+                                                         Duration="0:0:0.25"
+                                                         FillBehavior="Stop">
+                                            <DoubleAnimation.EasingFunction>
+                                                <QuadraticEase EasingMode="EaseIn" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <controls:PlayerHorizontalControl />
         </Grid>
     </Grid>
 </UserControl>

@@ -3,7 +3,6 @@
                     xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
                     xmlns:converters="clr-namespace:KyoneMusic.Converters">
 
-
     <FontFamily x:Key="FonteUI">/Resources/Fonts/#Figtree, /Resources/Fonts/#Zen Kaku Gothic New, Segoe UI</FontFamily>
     <FontFamily x:Key="FonteUILight">/Resources/Fonts/#Figtree Light, /Resources/Fonts/#Zen Kaku Gothic New Light, Segoe UI</FontFamily>
     <FontFamily x:Key="FonteUIMedium">/Resources/Fonts/#Figtree Medium, /Resources/Fonts/#Zen Kaku Gothic New Medium, Segoe UI</FontFamily>
@@ -20,7 +19,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ContextMenu}">
                     <Border x:Name="Border" Padding="4" CornerRadius="8" Width="220" Height="Auto"
-                            Background="{DynamicResource SurfaceOverlayBrush}"
+                            Background="{DynamicResource SurfaceRaisedBrush}"
                             BorderThickness="1" BorderBrush="{DynamicResource BorderBrush2}">
                         <StackPanel IsItemsHost="True"
                                     KeyboardNavigation.DirectionalNavigation="Cycle" />
@@ -39,7 +38,7 @@
     <Style TargetType="{x:Type MenuItem}">
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="FontSize" Value="14" />
-        <Setter Property="FontFamily" Value="{DynamicResource FonteUISemiBold}" />
+        <Setter Property="FontFamily" Value="{DynamicResource FonteUI}" />
         <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -66,12 +65,12 @@
 
                         <Popup x:Name="Popup"
                                Placement="Right"
-                               HorizontalOffset="-4"
+                               HorizontalOffset="-10"
                                IsOpen="{TemplateBinding IsSubmenuOpen}"
                                AllowsTransparency="True"
                                Focusable="False"
                                PopupAnimation="Fade">
-                            <Border Background="{DynamicResource SurfaceOverlayBrush}"
+                            <Border Background="{DynamicResource SurfaceRaisedBrush}"
                                     BorderBrush="{DynamicResource BorderBrush2}"
                                     BorderThickness="1"
                                     CornerRadius="8"
@@ -116,8 +115,22 @@
         </Setter>
     </Style>
     <ContextMenu x:Key="MusicaContextMenu">
-        <MenuItem ItemsSource="{Binding PlacementTarget.Tag.PlaylistsDisponiveis,
+
+        <MenuItem Command="{Binding PlacementTarget.Tag.TocarCommand,
+                  RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                  CommandParameter="{Binding PlacementTarget.DataContext,
                   RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+            <MenuItem.Header>
+                <Grid>
+                    <TextBlock Text="{DynamicResource Str_Reproduzir}"
+                               HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    <iconPacks:PackIconPhosphorIcons Kind="PlayFill" HorizontalAlignment="Right"
+                                                     VerticalAlignment="Center" Width="14" />
+                </Grid>
+            </MenuItem.Header>
+        </MenuItem>
+        <MenuItem ItemsSource="{Binding PlacementTarget.Tag.PlaylistsDisponiveis,
+                  RelativeSource={RelativeSource AncestorType=ContextMenu}}" Padding="12,6">
             <MenuItem.Header>
                 <Grid>
                     <TextBlock Text="{DynamicResource Str_AdicionarAPlaylist}" HorizontalAlignment="Left" VerticalAlignment="Center" />
@@ -180,7 +193,7 @@
                   RelativeSource={RelativeSource AncestorType=ContextMenu}}">
             <MenuItem.Header>
                 <Grid>
-                    <TextBlock Text="{DynamicResource Str_Eliminar}" Foreground="{DynamicResource TextError}"
+                    <TextBlock Text="{DynamicResource Str_Eliminar}"
                                HorizontalAlignment="Left" VerticalAlignment="Center" />
                     <iconPacks:PackIconPhosphorIcons Kind="TrashSimpleFill" HorizontalAlignment="Right"
                                                      VerticalAlignment="Center"

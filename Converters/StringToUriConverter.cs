@@ -8,8 +8,9 @@ namespace KyoneMusic.Converters
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is not string s || string.IsNullOrWhiteSpace(s))
+            if (value is not string s || string.IsNullOrWhiteSpace(s)) {
                 return string.Empty;
+            }
 
             if (s.StartsWith("pack://", StringComparison.OrdinalIgnoreCase) ||
                 Uri.TryCreate(s, UriKind.Absolute, out _)) {

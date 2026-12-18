@@ -33,8 +33,7 @@
 
     <!-- ===== LISTA ===== -->
     <Color x:Key="ListHover">#14DDE2E1</Color>
-    <!-- TextPrimary a 8% -->
-    <Color x:Key="ListSelected">#2A4050</Color>
+    <Color x:Key="ListSelected">#6b2A4050</Color>
     <Color x:Key="ListSelectedBorder">#8FAFC7</Color>
 
     <!-- ===== BORDAS ===== -->
@@ -90,7 +89,7 @@
     <SolidColorBrush x:Key="ProgressFillBrush" Color="{StaticResource ProgressFill}" />
     <SolidColorBrush x:Key="ProgressTrackBrush" Color="{StaticResource ProgressTrack}" />
     <SolidColorBrush x:Key="ListHoverBrush" Color="{StaticResource ListHover}" />
-    <SolidColorBrush x:Key="ListSelectedBrush" Color="{StaticResource ListHover}" />
+    <SolidColorBrush x:Key="ListSelectedBrush" Color="{StaticResource ListSelected}" />
     <SolidColorBrush x:Key="TextDisabledBrush" Color="{StaticResource TextDisabled}" />
     <SolidColorBrush x:Key="TextOnAccentBrush" Color="{StaticResource TextOnAccent}" />
     <SolidColorBrush x:Key="AccentDarkBrush" Color="{StaticResource AccentDark}" />

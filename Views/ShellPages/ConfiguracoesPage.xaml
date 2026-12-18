@@ -9,6 +9,8 @@
              xmlns:local="clr-namespace:KyoneMusic.Views.ShellPages"
              xmlns:svg="http://sharpvectors.codeplex.com/svgc/"
              xmlns:vm="clr-namespace:KyoneMusic.ViewModels"
+             xmlns:shellpages="clr-namespace:KyoneMusic.ViewModels.ShellPages"
+             d:DataContext="{d:DesignInstance Type=shellpages:ConfiguracoesPageViewModel}"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900">
 
@@ -156,8 +158,8 @@
                     <Border Style="{StaticResource ConfigCard}" Margin="0,4">
                         <Grid>
                             <TextBlock Text="Dispositivos de Saida" Style="{StaticResource ConfigSectionTitle}" />
-                            <ComboBox ItemsSource="{Binding DispositivoAudios}" HorizontalAlignment="Right"
-                                      SelectedItem="{Binding DispositivoSelecionado, Mode=TwoWay}"
+                            <ComboBox ItemsSource="{Binding Player.DispositivoAudios}" HorizontalAlignment="Right"
+                                      SelectedItem="{Binding Player.DispositivoSelecionado, Mode=TwoWay}"
                                       ItemContainerStyle="{StaticResource ComboxItem}">
                                 <!-- Visual dos itens (lista e campo principal) -->
                                 <ComboBox.ItemTemplate>
@@ -274,7 +276,7 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Versao, StringFormat='Kitsune v{0}'}"
+                    <TextBlock Text="{Binding Versao, StringFormat='Kyone Music v{0}'}"
                                Foreground="{DynamicResource TextMutedBrush}"
                                FontFamily="{DynamicResource FonteUIMedium}" />
                     <TextBlock Text="·" Margin="8,0" Opacity="0.5"

@@ -14,8 +14,9 @@
              xmlns:vwp="clr-namespace:WpfToolkit.Controls;assembly=VirtualizingWrapPanel"
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:viewmodels="clr-namespace:KyoneMusic.ViewModels"
+             xmlns:h="clr-namespace:KyoneMusic.Helpers"
              d:DataContext="{d:DesignInstance Type=viewmodels:ShellViewModel}"
-             mc:Ignorable="d"
+             mc:Ignorable="d"  Focusable="True"
              d:DesignHeight="450" d:DesignWidth="800">
 
     <UserControl.Resources>
@@ -59,6 +60,220 @@
             <psch:SearchPlaylistPage />
         </DataTemplate>
 
+        <Style x:Key="CabecalhoPesquisa" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+
+        <!-- botão sem o visual do Windows: só o fundo arredondado + hover -->
+        <Style x:Key="LinhaPesquisa" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Fundo" Background="{TemplateBinding Background}"
+                                CornerRadius="4" Margin="0" Padding="6">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Fundo" Property="Background" Value="{DynamicResource SurfaceOverlayBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Musicas -->
+        <DataTemplate x:Key="ResultadoPesquisaTemplate">
+            <Border Padding="8,6" Cursor="Hand" CornerRadius="4">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource SurfaceOverlayBrush}" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+
+                <Border.InputBindings>
+                    <MouseBinding Gesture="LeftClick"
+                                  Command="{Binding DataContext.TocarResultadoCommand, ElementName=PesquisaOverlay}"
+                                  CommandParameter="{Binding}" />
+                </Border.InputBindings>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="46" Height="46" CornerRadius="4"
+                            Style="{StaticResource BorderClip}"
+                            Background="{DynamicResource SurfaceAltBrush}">
+                        <Grid>
+                            <Image Source="{Binding Image, Converter={StaticResource BytesParaImagemConverter},ConverterParameter=80}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Stretch="UniformToFill" />
+
+                            <iconPacks:PackIconPhosphorIcons Kind="MusicNotesFill" Width="18" Height="18"
+                                                             Foreground="{DynamicResource TextMutedBrush}"
+                                                             HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                             Visibility="{Binding Image, Converter={StaticResource NullToVisibilityConverter}}" />
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Titulo}" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   HorizontalAlignment="Left"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="220" />
+                        <TextBlock Text="{Binding Artista}" FontSize="12"
+                                   HorizontalAlignment="Left"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="220" />
+                    </StackPanel>
+
+                    <Button Grid.Column="2" Background="Transparent" BorderThickness="0"
+                            Padding="6" Cursor="Hand"
+                            Tag="{Binding DataContext.Player, ElementName=PesquisaOverlay}"
+                            ContextMenu="{StaticResource MusicaContextMenu}"
+                            ContextMenuOpening="ContextMenu_Opening"
+                            Click="TresPontos_Click">
+                        <iconPacks:PackIconPhosphorIcons Kind="DotsThreeVerticalBold"
+                                                         Width="14" Height="14"
+                                                         Foreground="{DynamicResource TextMutedBrush}" />
+                    </Button>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Artistas e Álbuns -->
+        <DataTemplate x:Key="GrupoArtistaResultadoTemplate">
+            <Button Style="{StaticResource LinhaPesquisa}"
+                    Command="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                    CommandParameter="{Binding}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="46" Height="46" CornerRadius="4" ClipToBounds="True"
+                            Style="{StaticResource BorderCircularClip}"
+                            Background="{DynamicResource SurfaceAltBrush}">
+                        <Grid>
+                            <Image Source="{Binding Capa, Converter={StaticResource BytesParaImagemConverter}, ConverterParameter=120}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Stretch="UniformToFill" />
+                            <iconPacks:PackIconPhosphorIcons Kind="MusicNotesFill" Width="18" Height="18"
+                                                             Foreground="{DynamicResource TextMutedBrush}"
+                                                             HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                             Visibility="{Binding Capa, Converter={StaticResource NullToVisibilityConverter}}" />
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0">
+                        <TextBlock  Text="{Binding Nome}" FontSize="14"
+                                   HorizontalAlignment="Left"
+                                   MaxWidth="220"
+                                   FontFamily="{DynamicResource FonteUISemiBold}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   TextTrimming="CharacterEllipsis" Margin="0,4" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <DataTemplate x:Key="GrupoAlbumResultadoTemplate">
+            <Button Style="{StaticResource LinhaPesquisa}"
+                    Command="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                    CommandParameter="{Binding}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="46" Height="46" CornerRadius="4" ClipToBounds="True"
+                            Style="{StaticResource BorderClip}"
+                            Background="{DynamicResource SurfaceAltBrush}">
+                        <Grid>
+                            <Image Source="{Binding Capa, Converter={StaticResource BytesParaImagemConverter}, ConverterParameter=120}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Stretch="UniformToFill" />
+                            <iconPacks:PackIconPhosphorIcons Kind="MusicNotesFill" Width="18" Height="18"
+                                                             Foreground="{DynamicResource TextMutedBrush}"
+                                                             HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                             Visibility="{Binding Capa, Converter={StaticResource NullToVisibilityConverter}}" />
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0">
+                        <TextBlock  Text="{Binding Nome}" FontSize="14"
+                                   HorizontalAlignment="Left"
+                                   MaxWidth="220"
+                                   FontFamily="{DynamicResource FonteUISemiBold}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   TextTrimming="CharacterEllipsis" Margin="0,4" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <!-- Playlists: sem capa nem contagem -->
+        <DataTemplate x:Key="PlaylistResultadoTemplate">
+            <Button Style="{StaticResource LinhaPesquisa}"
+                    Command="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                    CommandParameter="{Binding}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="46" Height="46" CornerRadius="4" Style="{StaticResource BorderClip}"
+                            Background="{DynamicResource SurfaceAltBrush}">
+
+                        <iconPacks:PackIconPhosphorIcons Kind="PlaylistBold" Width="18" Height="18"
+                                                         Foreground="{DynamicResource TextMutedBrush}"
+                                                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0">
+                        <TextBlock FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   TextTrimming="CharacterEllipsis" Margin="0,4">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{Binding Name}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Name}" Value="Favoritos">
+                                            <Setter Property="Text" Value="{DynamicResource Str_Favoritos}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Border Background="{DynamicResource SurfaceRaisedBrush}" HorizontalAlignment="Left" Padding="4,1" CornerRadius="8">
+                            <TextBlock Text="{DynamicResource Str_Playlists}" Foreground="{DynamicResource TextMutedBrush}" />
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
         <DataTemplate x:Key="ListaMusicaTemplate">
             <Border CornerRadius="8" Style="{DynamicResource BorderClip}" BorderThickness="1" Cursor="SizeAll">
                 <Grid>
@@ -66,7 +281,7 @@
                         <Grid.Style>
                             <Style TargetType="Grid">
                                 <Setter Property="Background" Value="{DynamicResource ListSelectedBrush}" />
-                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Setter Property="Visibility" Value="Collapsed" />
                                 <Style.Triggers>
                                     <DataTrigger Value="True">
                                         <DataTrigger.Binding>
@@ -76,7 +291,7 @@
                                                          RelativeSource="{RelativeSource AncestorType=UserControl}" />
                                             </MultiBinding>
                                         </DataTrigger.Binding>
-                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Setter Property="Visibility" Value="Collapsed" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -213,13 +428,14 @@
                 </Grid>
             </Border>
         </DataTemplate>
+
         <DataTemplate x:Key="LinhaSincronizada">
-            <TextBlock Text="{Binding Texto}"
-                       TextWrapping="Wrap" Padding="0,12" Background="Transparent" Cursor="Hand"
-                       MouseLeftButtonUp="LinhaLetra_Click" TextAlignment="Left">
+            <TextBlock Text="{Binding Texto}" Margin="10,0"
+                       TextWrapping="Wrap" Padding="8,12" Background="Transparent" Cursor="Hand"
+                       MouseLeftButtonUp="LinhaLetra_Click" TextAlignment="{Binding DataContext.Align, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                       HorizontalAlignment="Stretch">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">
-                        <Setter Property="HorizontalAlignment" Value="Left" />
                         <Setter Property="FontWeight" Value="Medium" />
                         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
                         <Setter Property="Opacity" Value="0.5" />
@@ -227,8 +443,8 @@
                         <Style.Triggers>
 
                             <!-- Controlos ocultos: maior -->
-                            <DataTrigger Binding="{Binding DataContext.Player.OcultarControles, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
-                                <Setter Property="FontSize" Value="36" />
+                            <DataTrigger Binding="{Binding DataContext.OcultarControles, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                <Setter Property="FontSize" Value="42" />
                             </DataTrigger>
 
                             <!-- Hover numa linha que não é a atual -->
@@ -308,14 +524,14 @@
         </DataTemplate>
         <DataTemplate x:Key="LinhaNaoSincronizada">
             <TextBlock Text="{Binding Texto}"
-                       TextWrapping="Wrap" Margin="0,12" TextAlignment="Left"
-                       HorizontalAlignment="Left" FontWeight="Medium"
+                       TextWrapping="Wrap" Margin="0,12" TextAlignment="{Binding DataContext.Align, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                       HorizontalAlignment="Stretch" FontWeight="Medium"
                        Foreground="{DynamicResource TextSecondaryBrush}">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">
                         <Setter Property="FontSize" Value="22" />
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding DataContext.Player.OcultarControles, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                            <DataTrigger Binding="{Binding DataContext.OcultarControles, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
                                 <Setter Property="FontSize" Value="26" />
                             </DataTrigger>
                         </Style.Triggers>
@@ -324,271 +540,1108 @@
             </TextBlock>
         </DataTemplate>
     </UserControl.Resources>
+
     <Grid>
-        <!--Conteudo UserControl-->
-        <Grid ClipToBounds="True" Focusable="False">
-            <Grid.Style>
-                <Style TargetType="Grid">
-                    <Setter Property="Visibility" Value="Visible" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Player.MostrarLetra}" Value="True">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Grid.Style>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="58" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+        <Grid Background="Transparent">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <!--  SIDEBAR  -->
-            <Grid Margin="0,10" Grid.Column="0" Grid.Row="1">
-                <StackPanel VerticalAlignment="Center"  HorizontalAlignment="Center">
-                    <StackPanel.Resources>
-                        <Style TargetType="Button" BasedOn="{StaticResource SidebarButton}">
-                            <Setter Property="Margin" Value="0,8,0,0" />
-                        </Style>
-                    </StackPanel.Resources>
-                    <Button Command="{Binding IrParaMusicasCommand}"
-                            ToolTip="{DynamicResource Str_Musicas}">
-                        <iconPacks:PackIconPhosphorIcons Width="20" Height="20">
-                            <iconPacks:PackIconPhosphorIcons.Style>
-                                <Style TargetType="iconPacks:PackIconPhosphorIcons">
-                                    <Setter Property="Kind" Value="MusicNotesBold" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Page}" Value="MusicList">
-                                            <Setter Property="Kind" Value="MusicNotesFill" />
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </iconPacks:PackIconPhosphorIcons.Style>
-                        </iconPacks:PackIconPhosphorIcons>
-                    </Button>
-                    <Button Command="{Binding IrParaPlaylistCommand}"
-                            ToolTip="{DynamicResource Str_Playlists}">
-                        <iconPacks:PackIconPhosphorIcons Width="20" Height="20">
-                            <iconPacks:PackIconPhosphorIcons.Style>
-                                <Style TargetType="iconPacks:PackIconPhosphorIcons">
-                                    <Setter Property="Kind" Value="PlaylistBold" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Page}" Value="Playlist">
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </iconPacks:PackIconPhosphorIcons.Style>
-                        </iconPacks:PackIconPhosphorIcons>
-                    </Button>
-                    <Button Command="{Binding AbrirFavoritosCommand}"
-                            ToolTip="{DynamicResource Str_Add_Play}">
-                        <iconPacks:PackIconPhosphorIcons Width="20" Height="20">
-                            <iconPacks:PackIconPhosphorIcons.Style>
-                                <Style TargetType="iconPacks:PackIconPhosphorIcons">
-                                    <Setter Property="Kind" Value="HeartBold" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Page}" Value="Favoritos">
-                                            <Setter Property="Kind" Value="HeartFill" />
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </iconPacks:PackIconPhosphorIcons.Style>
-                        </iconPacks:PackIconPhosphorIcons>
-                    </Button>
-                    <Button Command="{Binding IrParaArtistasCommand}"
-                            ToolTip="{DynamicResource Str_Artistas}"
-                            VerticalAlignment="Top" HorizontalAlignment="Center">
-                        <iconPacks:PackIconPhosphorIcons Width="20" Height="20">
-                            <iconPacks:PackIconPhosphorIcons.Style>
-                                <Style TargetType="iconPacks:PackIconPhosphorIcons">
-                                    <Setter Property="Kind" Value="MicrophoneBold" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Page}" Value="Artistas">
-                                            <Setter Property="Kind" Value="MicrophoneFill" />
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </iconPacks:PackIconPhosphorIcons.Style>
-                        </iconPacks:PackIconPhosphorIcons>
-                    </Button>
-                    <Button Command="{Binding IrParaAlbunsCommand}"
-                            ToolTip="{DynamicResource Str_Albuns}"
-                            VerticalAlignment="Top" HorizontalAlignment="Center">
-                        <iconPacks:PackIconPhosphorIcons Width="20" Height="20">
-                            <iconPacks:PackIconPhosphorIcons.Style>
-                                <Style TargetType="iconPacks:PackIconPhosphorIcons">
-                                    <Setter Property="Kind" Value="VinylRecordBold" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Page}" Value="Albuns">
-                                            <Setter Property="Kind" Value="VinylRecordFill" />
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </iconPacks:PackIconPhosphorIcons.Style>
-                        </iconPacks:PackIconPhosphorIcons>
-                    </Button>
-                </StackPanel>
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,8">
-                    <Button Command="{Binding IrParaConfiguracoesCommand}"
-                            Style="{StaticResource SidebarButton}"
-                            ToolTip="{DynamicResource Str_Configuracoes}"
-                            VerticalAlignment="Top" HorizontalAlignment="Center">
-                        <iconPacks:PackIconPhosphorIcons Width="20" Height="20">
-                            <iconPacks:PackIconPhosphorIcons.Style>
-                                <Style TargetType="iconPacks:PackIconPhosphorIcons">
-                                    <Setter Property="Kind" Value="GearSixBold" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Page}" Value="Config">
-                                            <Setter Property="Kind" Value="GearSixFill" />
-                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </iconPacks:PackIconPhosphorIcons.Style>
-                        </iconPacks:PackIconPhosphorIcons>
-                    </Button>
-                </StackPanel>
-            </Grid>
-            <!--  CONTEÚDO  -->
-            <Border Grid.Column="1" Grid.Row="1" Style="{DynamicResource BorderClip}" CornerRadius="16,0,0,0"  ClipToBounds="True">
+
+            <DockPanel x:Name="RootPanel" Grid.Row="0" Background="{DynamicResource SurfaceBrush}" Margin="0" Height="38" VerticalAlignment="Top">
                 <Grid>
-                    <Grid ClipToBounds="True">
-                        <!--<svg:SvgViewbox Source="{Binding Tema,Converter={StaticResource StringToUriConverter}}"
-                        Width="100" Height="100" HorizontalAlignment="Right" VerticalAlignment="Bottom" />-->
-                        <Image Source="{Binding CaminhoBackground, Converter={StaticResource StringParaImagemConverter}}"
-                               Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"
-                               Visibility="{Binding MostrarImage,Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <!-- トグルボタン（必要に応じて表示/非表示を切り替え可能） -->
+                    <Button x:Name="PesquisaButton"
+                            Style="{StaticResource IconButtonSmall}"
+                            AutomationProperties.Name="{DynamicResource Str_Pesquisa}"
+                            Click="Pesquisa_Click"/>
+
+                    <!-- コントロールボックス（★ UseCustomTitleBar が False のときは非表示にする） -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top"
+                                HorizontalAlignment="Right" Margin="0" Background="Transparent">
+
+                        <Border Height="40" />
+                        <!-- 最小化 -->
+                        <Button x:Name="MinimizeButton"
+                                Style="{StaticResource WinCaptionStyle}"
+                                FontFamily="Segoe MDL2 Assets" Content="&#xE921;"
+                                WindowChrome.IsHitTestVisibleInChrome="True"
+                                Click="Minimize_Click"
+                                ToolTip="最小化" />
+
+                        <!-- 最大化 -->
+                        <Button x:Name="MaximizeButton"
+                                Style="{StaticResource WinCaptionStyle}"
+                                FontFamily="Segoe MDL2 Assets" Content="&#xE922;"
+                                WindowChrome.IsHitTestVisibleInChrome="True"
+                                Click="Maximize_Click"
+                                ToolTip="最大化" />
+
+                        <!-- 閉じる -->
+                        <Button x:Name="CloseButton"
+                                Style="{StaticResource WinCaptionStyle}"
+                                FontFamily="Segoe MDL2 Assets" Content="&#xE8BB;"
+                                WindowChrome.IsHitTestVisibleInChrome="True"
+                                Click="Close_Click"
+                                ToolTip="閉じる" />
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+            <!--Conteudo UserControl-->
+            <Grid Grid.Row="1">
+                <Grid ClipToBounds="True" Focusable="False">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Player.MostrarLetra}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="56" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Margin="0,0" Grid.Column="0">
+
+                        <StackPanel VerticalAlignment="Center"  HorizontalAlignment="Center">
+                            <StackPanel.Resources>
+                                <Style TargetType="Button" BasedOn="{StaticResource SidebarButton}">
+                                    <Setter Property="Margin" Value="0,8,0,0" />
+                                </Style>
+                            </StackPanel.Resources>
+                            <Button Command="{Binding IrParaMusicasCommand}"
+                                    ToolTip="{DynamicResource Str_Musicas}"
+                                    AutomationProperties.Name="{DynamicResource Str_Musicas}">
+                                <iconPacks:PackIconPhosphorIcons Width="20" Height="20">
+                                    <iconPacks:PackIconPhosphorIcons.Style>
+                                        <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                            <Setter Property="Kind" Value="MusicNotesBold" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Page}" Value="MusicList">
+                                                    <Setter Property="Kind" Value="MusicNotesFill" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </iconPacks:PackIconPhosphorIcons.Style>
+                                </iconPacks:PackIconPhosphorIcons>
+                            </Button>
+                            <Button Command="{Binding IrParaPlaylistCommand}"
+                                    ToolTip="{DynamicResource Str_Playlists}"
+                                    AutomationProperties.Name="{DynamicResource Str_Playlists}">
+                                <iconPacks:PackIconPhosphorIcons Width="20" Height="20">
+                                    <iconPacks:PackIconPhosphorIcons.Style>
+                                        <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                            <Setter Property="Kind" Value="PlaylistBold" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Page}" Value="Playlist">
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </iconPacks:PackIconPhosphorIcons.Style>
+                                </iconPacks:PackIconPhosphorIcons>
+                            </Button>
+                            <Button Command="{Binding AbrirFavoritosCommand}"
+                                    ToolTip="{DynamicResource Str_Favoritos}"
+                                    AutomationProperties.Name="{DynamicResource Str_Favoritos}">
+                                <iconPacks:PackIconPhosphorIcons Width="20" Height="20">
+                                    <iconPacks:PackIconPhosphorIcons.Style>
+                                        <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                            <Setter Property="Kind" Value="HeartBold" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Page}" Value="Favoritos">
+                                                    <Setter Property="Kind" Value="HeartFill" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </iconPacks:PackIconPhosphorIcons.Style>
+                                </iconPacks:PackIconPhosphorIcons>
+                            </Button>
+                            <Button Command="{Binding IrParaArtistasCommand}"
+                                    ToolTip="{DynamicResource Str_Artistas}">
+                                <iconPacks:PackIconPhosphorIcons Width="20" Height="20">
+                                    <iconPacks:PackIconPhosphorIcons.Style>
+                                        <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                            <Setter Property="Kind" Value="MicrophoneBold" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Page}" Value="Artistas">
+                                                    <Setter Property="Kind" Value="MicrophoneFill" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </iconPacks:PackIconPhosphorIcons.Style>
+                                </iconPacks:PackIconPhosphorIcons>
+                            </Button>
+                            <Button Command="{Binding IrParaAlbunsCommand}"
+                                    ToolTip="{DynamicResource Str_Albuns}"
+                                    AutomationProperties.Name="{DynamicResource Str_Albuns}">
+                                <iconPacks:PackIconPhosphorIcons Width="20" Height="20">
+                                    <iconPacks:PackIconPhosphorIcons.Style>
+                                        <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                            <Setter Property="Kind" Value="VinylRecordBold" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Page}" Value="Albuns">
+                                                    <Setter Property="Kind" Value="VinylRecordFill" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </iconPacks:PackIconPhosphorIcons.Style>
+                                </iconPacks:PackIconPhosphorIcons>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,16">
+                            <Button Command="{Binding IrParaConfiguracoesCommand}"
+                                    Style="{StaticResource SidebarButton}"
+                                    ToolTip="{DynamicResource Str_Configuracoes}"
+                                    AutomationProperties.Name="{DynamicResource Str_Configuracoes}">
+                                <iconPacks:PackIconPhosphorIcons Width="20" Height="20">
+                                    <iconPacks:PackIconPhosphorIcons.Style>
+                                        <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                            <Setter Property="Kind" Value="GearSixBold" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Page}" Value="Config">
+                                                    <Setter Property="Kind" Value="GearSixFill" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </iconPacks:PackIconPhosphorIcons.Style>
+                                </iconPacks:PackIconPhosphorIcons>
+                            </Button>
+                        </StackPanel>
                     </Grid>
-                    <Grid ClipToBounds="True">
+                    <!--  CONTEÚDO  -->
+                    <Border Grid.Column="1" BorderBrush="Transparent"
+                            BorderThickness="0"  Style="{DynamicResource BorderClip}"
+                            CornerRadius="16,0,0,0"  ClipToBounds="True">
+                        <Grid>
+                            <Border ClipToBounds="True" Margin="1" Style="{DynamicResource BorderClip}" CornerRadius="16,0,0,0">
+                                <Image Source="{Binding CaminhoBackground, Converter={StaticResource StringParaImagemConverter}}"
+                                       Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Visibility="{Binding MostrarImage,Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            </Border>
+                            <Grid ClipToBounds="True">
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Setter Property="Opacity" Value="0.66" />
+                                        <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding MostrarImage}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource SurfaceOverlayBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                            </Grid>
+                            <ContentControl  Content="{Binding CurrentPage}" ClipToBounds="True"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- LETRAS -->
+                <Grid Background="{DynamicResource SurfaceBrush}" Focusable="True" Panel.ZIndex="10">
+                    <Grid.RenderTransform>
+                        <TranslateTransform Y="100" />
+                    </Grid.RenderTransform>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Player.MostrarLetra}" Value="True">
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
+                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Visible}" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                                <DoubleAnimation
+                                                    Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                                    From="100" To="0" Duration="0:0:0.10" />
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.10" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation
+                                                    Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                                    From="0" To="100" Duration="0:0:0.10" />
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0" Duration="0:0:0.10" />
+                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
+                                                    <DiscreteObjectKeyFrame KeyTime="0:0:0.20" Value="{x:Static Visibility.Collapsed}" />
+                                                </ObjectAnimationUsingKeyFrames>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Botão fechar -->
+                    <Grid Grid.Row="0" Height="auto">
+                        <Button ToolTip="{DynamicResource Str_Fechar}" Style="{StaticResource IconButton}"
+                                AutomationProperties.Name="{DynamicResource Str_Fechar}"
+                                HorizontalAlignment="Center" Height="auto" Padding="16,8" Width="auto"
+                                Command="{Binding Player.FecharLetraCommand}">
+                            <Path Data="M 0,0 L 14,5 L 28,0"
+                                  Stroke="{DynamicResource TextMutedBrush}"
+                                  StrokeThickness="2.5"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Fill="Transparent"/>
+                        </Button>
+                    </Grid>
+                    <Grid Grid.Row="1" Margin="0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!--  COLUNA 0: Player  -->
+                        <Grid Grid.Column="0" Margin="10,0">
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Width" Value="400" />
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ModoControleHorizontal}" Value="true">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+
+                                        <DataTrigger Binding="{Binding OcultarControles}" Value="True">
+                                            <DataTrigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetProperty="Width" To="0" Duration="0:0:0.20">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <QuadraticEase EasingMode="EaseOut" />
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
+                                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
+                                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.20" Value="{x:Static Visibility.Collapsed}" />
+                                                        </ObjectAnimationUsingKeyFrames>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.EnterActions>
+                                            <DataTrigger.ExitActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
+                                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Visible}" />
+                                                        </ObjectAnimationUsingKeyFrames>
+                                                        <DoubleAnimation Storyboard.TargetProperty="Width" To="400" Duration="0:0:0.20">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <QuadraticEase EasingMode="EaseOut" />
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.20" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </DataTrigger.ExitActions>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+
+                            <Grid HorizontalAlignment="Center"  VerticalAlignment="Center">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="50*" />
+                                    <RowDefinition Height="10*" />
+                                    <RowDefinition Height="12*" />
+                                    <RowDefinition Height="15*" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Capa grande -->
+                                <Border Grid.Row="0" MaxHeight="360" MaxWidth="360"
+                                        Background="{DynamicResource SurfaceBrush}"
+                                        ClipToBounds="True"
+                                        CornerRadius="16"
+                                        Style="{StaticResource BorderClip}"
+                                        HorizontalAlignment="Center" VerticalAlignment="Top">
+
+                                    <Grid ClipToBounds="True" x:Name="RootGrid">
+                                        <Image Source="{Binding Player.MusicaAtual.Image, Converter={StaticResource BytesParaImagemConverter}}"
+                                               Stretch="UniformToFill"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <iconPacks:PackIconPhosphorIcons Kind="MusicNotesFill"
+                                                                         Width="48" Height="48"
+                                                                         Foreground="{DynamicResource TextMutedBrush}"
+                                                                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                         Visibility="{Binding Player.MusicaAtual.Image, Converter={StaticResource NullToVisibilityConverter}}" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- Título / Artista -->
+                                <Grid Grid.Row="1">
+                                    <StackPanel Margin="0,16,0,0">
+                                        <Grid>
+                                            <TextBlock Text="{Binding Player.MusicaAtual.Titulo, FallbackValue='Nenhuma música'}"
+                                                       FontSize="22"
+                                                       MaxWidth="260"
+                                                       HorizontalAlignment="Left"
+                                                       VerticalAlignment="Center"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       TextAlignment="Left" />
+
+                                            <StackPanel Orientation="Horizontal"  VerticalAlignment="Center"
+                                                        HorizontalAlignment="Right">
+                                                <Button Command="{Binding Player.AlternarGostoCommand}" AutomationProperties.Name=""
+                                                        CommandParameter="{Binding Player.MusicaAtual}"
+                                                        Width="32"
+                                                        Height="32"
+                                                        Margin="4,0">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource IconButtonSmall}">
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                                                            <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_Gosto}"/>
+                                                            <Style.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter Property="Foreground" Value="{StaticResource TextError}" />
+                                                                </Trigger>
+                                                                <DataTrigger Binding="{Binding Player.GostoAtual}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource TextError}" />
+                                                                    <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_RemoverGosto}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                    <iconPacks:PackIconPhosphorIcons Width="24"
+                                                                                     Height="18">
+                                                        <iconPacks:PackIconPhosphorIcons.Style>
+                                                            <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                                                <Setter Property="Kind" Value="HeartBold" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Player.GostoAtual}"
+                                                                                 Value="True">
+                                                                        <Setter Property="Kind" Value="HeartFill" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </iconPacks:PackIconPhosphorIcons.Style>
+                                                    </iconPacks:PackIconPhosphorIcons>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="{Binding Player.MusicaAtual.Artista}"
+                                                   FontSize="14"
+                                                   MaxWidth="260"
+                                                   HorizontalAlignment="Left"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   TextAlignment="Left"
+                                                   Margin="0,0,0,20" />
+                                    </StackPanel>
+                                </Grid>
+                                <!-- Progresso -->
+                                <StackPanel Grid.Row="2">
+                                    <Slider  Style="{StaticResource PrettySlider}" HorizontalAlignment="Stretch"
+                                            Minimum="0" Maximum="{Binding Player.DuracaoTotalMs}"
+                                            Value="{Binding Player.PosicaoAtualMs}"
+                                            AutomationProperties.Name="{DynamicResource Str_Progresso}"
+                                            PreviewMouseLeftButtonDown="Slider_PreviewMouseLeftButtonDown"
+                                            PreviewMouseMove="Slider_PreviewMouseMove"
+                                            PreviewMouseLeftButtonUp="Slider_PreviewMouseUp"
+                                            PreviewMouseUp="Slider_PreviewMouseUp"
+                                            Cursor="Hand" />
+
+                                    <Grid Margin="0,4,0,0">
+                                        <TextBlock Text="{Binding Player.TempoAtualFormatado, FallbackValue='0:00'}"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Left" />
+                                        <TextBlock Text="{Binding Player.TempoTotalFormatado, FallbackValue='0:00'}"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Controlos principais -->
+                                <StackPanel Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Center"
+                                            Grid.Row="3" Margin="0,0">
+
+                                    <Button Command="{Binding Player.AlternarAleatorioCommand}"
+                                            Style="{DynamicResource IconButtonSmall}"
+                                            HorizontalAlignment="Right"
+                                            Margin="4,0" AutomationProperties.Name="{DynamicResource Str_Aleatorio}">
+                                        <Viewbox Width="20">
+                                            <iconPacks:PackIconPhosphorIcons Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <iconPacks:PackIconPhosphorIcons.Style>
+                                                    <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                                        <Setter Property="Kind" Value="ShuffleAngularBold" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Player.Aleatorio}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </iconPacks:PackIconPhosphorIcons.Style>
+                                            </iconPacks:PackIconPhosphorIcons>
+                                        </Viewbox>
+                                    </Button>
+
+                                    <StackPanel Orientation="Horizontal" Margin="8,0">
+                                        <Button Command="{Binding Player.AnteriorCommand}" AutomationProperties.Name="{DynamicResource Str_Anterior}"
+                                                ToolTip="{DynamicResource Str_Anterior}"
+                                                Style="{StaticResource PlayerControlButton}"
+                                                Margin="8,0" Padding="8">
+                                            <Viewbox Width="auto" Height="auto" MaxHeight="35" MaxWidth="35">
+                                                <iconPacks:PackIconPhosphorIcons Kind="SkipBackFill" />
+                                            </Viewbox>
+                                        </Button>
+
+                                        <Button Command="{Binding Player.AlternarPlayPauseCommand}"
+                                                Margin="4,0" Padding="8">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource PlayerPlayButton}">
+                                                    <Setter Property="ToolTip" Value="{DynamicResource Str_Reproduzir}" />
+                                                    <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_Reproduzir}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Player.EstaTocando}" Value="true">
+                                                            <Setter Property="ToolTip" Value="{DynamicResource Str_Pausar}" />
+                                                            <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_Pausar}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                            <Viewbox Width="auto" Height="auto" MaxHeight="40" MaxWidth="40">
+                                                <iconPacks:PackIconPhosphorIcons>
+                                                    <iconPacks:PackIconPhosphorIcons.Style>
+                                                        <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                                            <Setter Property="Kind"
+                                                                    Value="PlayFill" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Player.EstaTocando}"
+                                                                             Value="True">
+                                                                    <Setter Property="Kind"
+                                                                            Value="PauseFill" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </iconPacks:PackIconPhosphorIcons.Style>
+                                                </iconPacks:PackIconPhosphorIcons>
+                                            </Viewbox>
+                                        </Button>
+
+                                        <Button Command="{Binding Player.ProximaCommand}"
+                                                Style="{StaticResource PlayerControlButton}"
+                                                ToolTip="{DynamicResource Str_Seguinte}"
+                                                AutomationProperties.Name="{DynamicResource Str_Seguinte}"
+                                                Margin="8,0" Padding="8">
+                                            <Viewbox Width="auto" Height="auto" MaxHeight="35" MaxWidth="35">
+                                                <iconPacks:PackIconPhosphorIcons Kind="SkipForwardFill" />
+                                            </Viewbox>
+                                        </Button>
+                                    </StackPanel>
+
+                                    <Button Command="{Binding Player.AlternarLoopCommand}"
+                                            HorizontalAlignment="Right">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource IconButtonSmall}">
+                                                <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_Repetir}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Player.Repeticao}" Value="RepetirUma">
+                                                        <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_RepetirUma}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                        <Viewbox Width="20">
+                                            <iconPacks:PackIconPhosphorIcons Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <iconPacks:PackIconPhosphorIcons.Style>
+                                                    <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                                        <Setter Property="Kind" Value="RepeatBold" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Player.Repeticao}" Value="RepetirLista">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Player.Repeticao}" Value="RepetirUma">
+                                                                <Setter Property="Kind" Value="RepeatOnceBold" />
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </iconPacks:PackIconPhosphorIcons.Style>
+                                            </iconPacks:PackIconPhosphorIcons>
+                                        </Viewbox>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+
+                        <!--  COLUNA 1: Letras  -->
+                        <Grid Grid.Column="1" Margin="0,8,0,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="24,0,24,16">
+
+                                <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ModoControleHorizontal}" Value="true">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <TextBlock Text="{DynamicResource Str_Letras}" Foreground="{DynamicResource TextMutedBrush}"
+                                               Style="{StaticResource TitleMain}" Margin="0" />
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Visibility="{Binding ModoControleHorizontal ,Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <Border Background="{DynamicResource SurfaceAltBrush}"
+                                            Width="60" Height="60" Style="{StaticResource BorderClip}" CornerRadius="8">
+                                        <Grid>
+                                            <Image Source="{Binding Player.MusicaAtual.Image, Converter={StaticResource BytesParaImagemConverter},ConverterParameter=120}"
+                                                   Stretch="UniformToFill"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <iconPacks:PackIconPhosphorIcons Kind="MusicNotesFill"
+                                                                             Width="48" Height="48"
+                                                                             Foreground="{DynamicResource TextMutedBrush}"
+                                                                             HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                             Visibility="{Binding Player.MusicaAtual.Image, Converter={StaticResource NullToVisibilityConverter}}" />
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Margin="16,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Player.MusicaAtual.Titulo, FallbackValue='Nenhuma música'}"
+                                                   FontSize="22"
+                                                   MaxWidth="260"
+                                                   HorizontalAlignment="Left"
+                                                   VerticalAlignment="Center"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   TextAlignment="Left" />
+                                        <TextBlock Text="{Binding Player.MusicaAtual.Artista}"
+                                                   FontSize="14"
+                                                   MaxWidth="260"
+                                                   HorizontalAlignment="Left"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   TextAlignment="Left"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+
+                                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal">
+                                    <Button Command="{Binding AlternarControlesCommand}" Margin="6,0"
+                                            ToolTip="{DynamicResource Str_Ocultar_controles}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource IconButtonSmall}">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ModoControleHorizontal}" Value="true">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                        <iconPacks:PackIconPhosphorIcons>
+                                            <iconPacks:PackIconPhosphorIcons.Style>
+                                                <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                                    <Setter Property="Kind" Value="TextOutdentBold" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding DataContext.OcultarControles, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="true">
+                                                            <Setter Property="Kind" Value="TextIndentBold" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </iconPacks:PackIconPhosphorIcons.Style>
+                                        </iconPacks:PackIconPhosphorIcons>
+                                    </Button>
+                                    <Button Command="{Binding AlternarAlinhamentoCommand}" Margin="6,0"
+                                            ToolTip="{DynamicResource Str_Ocultar_controles}"
+                                            Style="{StaticResource IconButtonSmall}">
+                                        <iconPacks:PackIconPhosphorIcons>
+                                            <iconPacks:PackIconPhosphorIcons.Style>
+                                                <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                                    <Setter Property="Kind" Value="TextAlignLeftBold" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Align }" Value="Center">
+                                                            <Setter Property="Kind" Value="TextAlignCenterBold" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Align }" Value="Right">
+                                                            <Setter Property="Kind" Value="TextAlignRightBold" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </iconPacks:PackIconPhosphorIcons.Style>
+                                        </iconPacks:PackIconPhosphorIcons>
+                                    </Button>
+                                    <Button x:Name="OverlayMiniPlayer" Click="AbrirMiniPlayer_Click" Margin="6,0"
+                                            Style="{StaticResource IconButtonSmall}">
+                                        <iconPacks:PackIconPhosphorIcons Kind="PictureInPictureBold"  />
+                                    </Button>
+                                    <Button ToolTip="{DynamicResource Str_Rolagem}" Style="{StaticResource IconButtonSmall}"
+                                            Command="{Binding Player.AlternarScrollAutomaticoCommand}" Margin="6,0">
+                                        <iconPacks:PackIconPhosphorIcons Kind="ArrowDownBold">
+                                            <iconPacks:PackIconPhosphorIcons.Style>
+                                                <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Player.ScrollAutomaticoAtivo}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </iconPacks:PackIconPhosphorIcons.Style>
+                                        </iconPacks:PackIconPhosphorIcons>
+                                    </Button>
+                                    <Button ToolTip="{DynamicResource Str_Editar}" Style="{StaticResource IconButtonSmall}"
+                                            Click="EditarLetra_Click">
+                                        <iconPacks:PackIconPhosphorIcons Kind="EraserBold" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Grid.Row="1">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            Visibility="{Binding Player.TemLetra, Converter={StaticResource Boolean2VisibilityReConverter}}">
+
+                                    <StackPanel>
+                                        <iconPacks:PackIconPhosphorIcons Kind="ListMagnifyingGlass" Width="80" Height="80"
+                                                                         HorizontalAlignment="Center" Foreground="{DynamicResource TextDisabledBrush}" />
+                                        <TextBlock Text="{DynamicResource Str_Sem_Letra}"  HorizontalAlignment="Center" FontSize="14"
+                                                   Foreground="{DynamicResource TextDisabledBrush}" FontFamily="{DynamicResource FonteUISemiBold}" />
+                                    </StackPanel>
+                                    <Button Style="{StaticResource ActionButton}"  Margin="0,10,0,0"
+                                            Click="EditarLetra_Click" Cursor="Hand">
+                                        <StackPanel Orientation="Horizontal">
+                                            <iconPacks:PackIconPhosphorIcons Kind="PlusBold" Width="14" Height="14" VerticalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource Str_Add_Letra}" FontSize="14" Margin="10,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+
+                                <ScrollViewer x:Name="ScrollLetras"
+                                              PreviewMouseWheel="ScrollLetras_PreviewMouseWheel"
+                                              PreviewMouseDown="ScrollLetras_PreviewMouseDown"
+                                              Template="{StaticResource MeuScrollViewer}"
+                                              VerticalScrollBarVisibility="Hidden" Margin="20,0,0,22" Padding="8,0"
+                                              Visibility="{Binding Player.TemLetra, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <StackPanel>
+                                        <ItemsControl x:Name="ItemsLetras" ItemsSource="{Binding Player.LetraAtual.Linhas}">
+                                            <ItemsControl.Style>
+                                                <Style TargetType="ItemsControl">
+                                                    <Setter Property="ItemTemplate" Value="{StaticResource LinhaNaoSincronizada}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Player.LetraAtual.Sincronizada}" Value="True">
+                                                            <Setter Property="ItemTemplate" Value="{StaticResource LinhaSincronizada}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ItemsControl.Style>
+                                        </ItemsControl>
+                                        <TextBlock x:Name="TextoFonteLetra"
+                                                   HorizontalAlignment="Left"
+                                                   MouseLeftButtonUp="TextoFonteLetra_Click"
+                                                   VerticalAlignment="Top"
+                                                   Margin="0,20"
+                                                   FontSize="16"
+                                                   FontFamily="{DynamicResource FonteUISemiBold}"
+                                                   Foreground="{DynamicResource TextDisabledBrush}"
+                                                   TextWrapping="Wrap">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="{Binding Player.FonteTexto}" />
+                                                    <Setter Property="Cursor" Value="Hand" />
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Style.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="TextDecorations" Value="Underline" />
+                                                        </Trigger>
+                                                        <DataTrigger Binding="{Binding Player.FonteTexto}" Value="{x:Null}">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Player.LetraEditada}" Value="True">
+                                                            <Setter Property="Text" Value="{DynamicResource Str_LetraEditada}" />
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                            <Setter Property="Cursor" Value="Arrow" />
+                                                            <Setter Property="TextDecorations" Value="None" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+                            <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" Height="80"  Margin="0,0,0,8"  Visibility="{Binding ModoControleHorizontal ,Converter={StaticResource BooleanToVisibilityConverter}}"
+                                    VerticalAlignment="Bottom" Opacity="1" HorizontalAlignment="Stretch" CornerRadius="16" Padding="16,0" BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="0">
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Top" Margin="12,0">
+                                    <!-- Controlos -->
+                                    <StackPanel Orientation="Horizontal"  Margin="0,0,0,0"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+
+                                        <Button Command="{Binding Player.AlternarAleatorioCommand}"
+                                                Style="{DynamicResource IconButtonSmall}"
+                                                HorizontalAlignment="Right"
+                                                ToolTip="{DynamicResource Str_Aleatorio}"
+                                                Margin="4,0" AutomationProperties.Name="{DynamicResource Str_Aleatorio}">
+                                            <Grid>
+                                                <iconPacks:PackIconPhosphorIcons Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <iconPacks:PackIconPhosphorIcons.Style>
+                                                        <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                                            <Setter Property="Kind" Value="ShuffleAngularBold" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Player.Aleatorio}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </iconPacks:PackIconPhosphorIcons.Style>
+                                                </iconPacks:PackIconPhosphorIcons>
+                                            </Grid>
+                                        </Button>
+
+                                        <StackPanel Orientation="Horizontal" Margin="6,0">
+                                            <Button Command="{Binding Player.AnteriorCommand}"
+                                                    AutomationProperties.Name="{DynamicResource Str_Anterior}"
+                                                    ToolTip="{DynamicResource Str_Anterior}"
+                                                    Style="{StaticResource PlayerControlButton}"
+                                                    Margin="8,0" Padding="8" Width="38" Height="38">
+                                                <Viewbox Width="30">
+                                                    <iconPacks:PackIconPhosphorIcons Kind="SkipBackFill" />
+                                                </Viewbox>
+                                            </Button>
+
+                                            <Button Command="{Binding Player.AlternarPlayPauseCommand}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource PlayerPlayButton}">
+                                                        <Setter Property="ToolTip" Value="{DynamicResource Str_Reproduzir}" />
+                                                        <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_Reproduzir}" />
+                                                        <Setter Property="Width" Value="40" />
+                                                        <Setter Property="Height" Value="40" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Player.EstaTocando}" Value="true">
+                                                                <Setter Property="ToolTip" Value="{DynamicResource Str_Pausar}" />
+                                                                <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_Pausar}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                                <Viewbox Width="30">
+                                                    <iconPacks:PackIconPhosphorIcons>
+                                                        <iconPacks:PackIconPhosphorIcons.Style>
+                                                            <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                                                <Setter Property="Kind"
+                                                                        Value="PlayFill" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Player.EstaTocando}"
+                                                                                 Value="True">
+                                                                        <Setter Property="Kind"
+                                                                                Value="PauseFill" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </iconPacks:PackIconPhosphorIcons.Style>
+                                                    </iconPacks:PackIconPhosphorIcons>
+                                                </Viewbox>
+                                            </Button>
+
+                                            <Button Command="{Binding Player.ProximaCommand}"
+                                                    Style="{StaticResource PlayerControlButton}"
+                                                    ToolTip="{DynamicResource Str_Seguinte}"
+                                                    AutomationProperties.Name="{DynamicResource Str_Seguinte}"
+                                                    Margin="8,0" Padding="8" Width="38" Height="38">
+                                                <Viewbox Width="30">
+                                                    <iconPacks:PackIconPhosphorIcons Kind="SkipForwardFill" />
+                                                </Viewbox>
+                                            </Button>
+                                        </StackPanel>
+
+                                        <Button Command="{Binding Player.AlternarLoopCommand}"
+                                                HorizontalAlignment="Right"
+                                                Margin="4,0">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource IconButtonSmall}">
+                                                    <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_Repetir}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Player.Repeticao}" Value="RepetirUma">
+                                                            <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_RepetirUma}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                            <Grid>
+                                                <iconPacks:PackIconPhosphorIcons Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <iconPacks:PackIconPhosphorIcons.Style>
+                                                        <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                                            <Setter Property="Kind" Value="RepeatBold" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Player.Repeticao}" Value="RepetirLista">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Player.Repeticao}" Value="RepetirUma">
+                                                                    <Setter Property="Kind" Value="RepeatOnceBold" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </iconPacks:PackIconPhosphorIcons.Style>
+                                                </iconPacks:PackIconPhosphorIcons>
+                                            </Grid>
+                                        </Button>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="2" Orientation="Horizontal"
+                                                HorizontalAlignment="Center" Margin="0,0,0,0">
+                                        <TextBlock Text="{Binding Player.TempoAtualFormatado, FallbackValue='00:00'}"
+                                                   FontSize="12" Typography.NumeralAlignment="Tabular"
+                                                   FontFamily="{DynamicResource FonteUIMedium}"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                   HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                        <Slider Style="{StaticResource PrettySlider}"
+                                                Width="300"
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Center"
+                                                Minimum="0"
+                                                AutomationProperties.Name="{DynamicResource Str_Progresso}"
+                                                h:SliderHelper.AlturaBarra="4"
+                                                Maximum="{Binding Player.DuracaoTotalMs}"
+                                                Value="{Binding Player.PosicaoAtualMs}"
+                                                PreviewMouseLeftButtonDown="Slider_PreviewMouseLeftButtonDown"
+                                                PreviewMouseMove="Slider_PreviewMouseMove"
+                                                PreviewMouseLeftButtonUp="Slider_PreviewMouseUp"
+                                                PreviewMouseUp="Slider_PreviewMouseUp"
+                                                Cursor="Hand" Margin="12,0" />
+                                        <TextBlock Text="{Binding Player.TempoTotalFormatado, FallbackValue='00:00'}"
+                                                   FontSize="12" Typography.NumeralAlignment="Tabular"
+                                                   FontFamily="{DynamicResource FonteUIMedium}"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </StackPanel>
+
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Grid>
+
+                <!-- Fila de Reproducao -->
+                <Grid Visibility="{Binding Player.MostrarFila,Converter={StaticResource BooleanToVisibilityConverter}}"
+                      Panel.ZIndex="7">
+                    <Grid Background="{DynamicResource SurfaceOverlayBrush}" Opacity="0.2">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="MouseLeftButtonUp">
+                                <i:InvokeCommandAction Command="{Binding Player.FecharFilaReproducaoCommand}" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </Grid>
+                    <Grid Background="{DynamicResource SurfaceAltBrush}"
+                          HorizontalAlignment="Right">
                         <Grid.Style>
                             <Style TargetType="Grid">
-                                <Setter Property="Opacity" Value="0.8" />
-                                <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+                                <Setter Property="Width" Value="0" />
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding MostrarImage}" Value="True">
-                                        <Setter Property="Background" Value="{DynamicResource SurfaceOverlayBrush}" />
+                                    <DataTrigger Binding="{Binding Player.MostrarFila,Converter={StaticResource BooleanToVisibilityConverter}}" Value="Visible">
+                                        <DataTrigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetProperty="Width"
+                                                                     To="500"
+                                                                     Duration="0:0:0.05">
+                                                        <DoubleAnimation.EasingFunction>
+                                                            <QuadraticEase EasingMode="EaseOut" />
+                                                        </DoubleAnimation.EasingFunction>
+                                                    </DoubleAnimation>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.EnterActions>
+
+                                        <DataTrigger.ExitActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetProperty="Width"
+                                                                     To="0"
+                                                                     Duration="0:0:0.05">
+                                                        <DoubleAnimation.EasingFunction>
+                                                            <QuadraticEase EasingMode="EaseIn" />
+                                                        </DoubleAnimation.EasingFunction>
+                                                    </DoubleAnimation>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.ExitActions>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Grid.Style>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="auto" />
+                            <RowDefinition Height="100*" />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="16,8">
+                            <TextBlock Text="{DynamicResource Str_FilaReproducao}" HorizontalAlignment="Left"  FontWeight="Medium"
+                                       VerticalAlignment="Center"  FontSize="18" Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <Button Command="{Binding Player.MostrarFilaReproducaoCommand}"
+                                    AutomationProperties.Name="{DynamicResource Str_Fechar}"
+                                    ToolTip="{DynamicResource Str_Fechar}"
+                                    Style="{StaticResource IconButtonSmall}"
+                                    HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <iconPacks:PackIconPhosphorIcons Kind="TextIndent" />
+                            </Button>
+                        </Grid>
+                        <ListBox Grid.Row="1"
+                                 x:Name="Lista"
+                                 AllowDrop="True"
+                                 PreviewMouseLeftButtonDown="Lista_PreviewMouseLeftButtonDown"
+                                 PreviewMouseMove="Lista_PreviewMouseMove"
+                                 Drop="Lista_Drop"
+                                 ClipToBounds="True"
+                                 ItemsSource="{Binding Player.Fila}"
+                                 Padding="16,0"
+                                 ItemContainerStyle="{StaticResource HoverListBoxItemStyle}"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 VirtualizingPanel.ScrollUnit="Pixel"
+                                 ItemTemplate="{StaticResource ListaMusicaTemplate}"
+                                 ScrollViewer.CanContentScroll="True"
+                                 Style="{x:Null}"
+                                 Background="Transparent"
+                                 BorderThickness="0" Margin="0,0,10,0">
+                            <ListBox.Resources>
+                                <Style TargetType="ScrollViewer">
+                                    <Setter Property="Template" Value="{StaticResource MeuScrollViewer}" />
+                                </Style>
+                            </ListBox.Resources>
+                        </ListBox>
                     </Grid>
-                    <ContentControl  Content="{Binding CurrentPage}" ClipToBounds="True">
-                        <ContentControl.Resources>
-                            <Style TargetType="ContentPresenter">
-                                <Style.Triggers>
-                                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                                 From="0" To="1"
-                                                                 Duration="0:0:0.25">
-                                                    <DoubleAnimation.EasingFunction>
-                                                        <QuadraticEase EasingMode="EaseOut" />
-                                                    </DoubleAnimation.EasingFunction>
-                                                </DoubleAnimation>
-                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
-                                                                 From="30" To="0"
-                                                                 Duration="0:0:0.25">
-                                                    <DoubleAnimation.EasingFunction>
-                                                        <QuadraticEase EasingMode="EaseOut" />
-                                                    </DoubleAnimation.EasingFunction>
-                                                </DoubleAnimation>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </EventTrigger>
-                                </Style.Triggers>
-                                <Setter Property="RenderTransform">
-                                    <Setter.Value>
-                                        <TranslateTransform X="0" />
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ContentControl.Resources>
-                    </ContentControl>
                 </Grid>
-            </Border>
+
+                <!-- Avisos -->
+                <Grid HorizontalAlignment="Right" Style="{StaticResource TransicaoEntrada}"
+                      VerticalAlignment="Bottom" Margin="0,0,20,60"
+                      Visibility="{Binding MostrarAvisoPastas, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <ItemsControl Grid.Column="0"
+                                  ItemsSource="{Binding PastasEmFalta}" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="8,4"
+                                        Padding="16,8"
+                                        CornerRadius="0"
+                                        Background="{DynamicResource SurfaceOverlayBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush2}"
+                                        BorderThickness="1"
+                                        Opacity="0">
+                                    <Border.RenderTransform>
+                                        <TranslateTransform X="20" />
+                                    </Border.RenderTransform>
+
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <EventTrigger RoutedEvent="Loaded">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                             From="0" To="1"
+                                                                             Duration="0:0:0.25" />
+                                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                                             From="20" To="0"
+                                                                             Duration="0:0:0.25">
+                                                                <DoubleAnimation.EasingFunction>
+                                                                    <CubicEase EasingMode="EaseOut" />
+                                                                </DoubleAnimation.EasingFunction>
+                                                            </DoubleAnimation>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                        <iconPacks:PackIconPhosphorIcons Kind="WarningBold" Width="18" Height="18"
+                                                                         Foreground="{DynamicResource TextWarning}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding}" Margin="10,0,0,0"
+                                                   Style="{StaticResource TituloSecao}"
+                                                   FontFamily="{DynamicResource FonteUIMedium}"
+                                                   FontSize="14"
+                                                   HorizontalAlignment="Left"
+                                                   TextAlignment="Left"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   TextWrapping="NoWrap"
+                                                   MaxWidth="320"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Margin="8,0,0,0"  Background="{DynamicResource ButtonSurfaceBrush}"
+                            Style="{StaticResource IconButtonSmall}"
+                            ToolTip="{DynamicResource Str_Fechar}"
+                            Command="{Binding FecharAvisoPastasCommand}">
+                        <iconPacks:PackIconPhosphorIcons Kind="XBold"
+                                                         Width="12"
+                                                         Height="12" />
+                    </Button>
+                </Grid>
+            </Grid>
         </Grid>
 
-        <!--Modal Excluir-->
-        <Grid Visibility="{Binding Player.MostrarConfirmacaoExclusao, Converter={StaticResource BooleanToVisibilityConverter}}" Panel.ZIndex="11">
-            <Grid Background="{DynamicResource SurfaceBrush}" Opacity="0.6">
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="MouseLeftButtonUp">
-                        <i:InvokeCommandAction Command="{Binding Player.CancelarExclusaoCommand}" />
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-            </Grid>
-            <Border Width="320" Height="180" Padding="0"
-                    HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Border.RenderTransform>
-                    <ScaleTransform ScaleX="0.85" ScaleY="0.85" />
-                </Border.RenderTransform>
-                <Border.Style>
-                    <Style TargetType="Border" BasedOn="{StaticResource ConfigCard}">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Player.MostrarConfirmacaoExclusao}" Value="True">
-                                <DataTrigger.EnterActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX"
-                                                             From="0.85" To="1" Duration="0:0:0.18">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <BackEase EasingMode="EaseOut" Amplitude="0.3" />
-                                                </DoubleAnimation.EasingFunction>
-                                            </DoubleAnimation>
-                                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY"
-                                                             From="0.85" To="1" Duration="0:0:0.18">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <BackEase EasingMode="EaseOut" Amplitude="0.3" />
-                                                </DoubleAnimation.EasingFunction>
-                                            </DoubleAnimation>
-                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                             From="0" To="1" Duration="0:0:0.15" />
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </DataTrigger.EnterActions>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Border.Style>
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="2*" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Viewbox Width="40" Margin="0,8" Grid.Row="0">
-                        <iconPacks:PackIconPhosphorIcons Kind="TrashSimpleFill"
-                                                         HorizontalAlignment="Center"
-                                                         Foreground="{DynamicResource TextError}" />
-                    </Viewbox>
-                    <TextBlock Text="{DynamicResource Str_ConfirmarEliminarMusica}" Grid.Row="1"
-                               TextWrapping="Wrap" Width="260"
-                               FontSize="14" TextAlignment="Center" HorizontalAlignment="Center"
-                               Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <Grid Grid.Row="2" Margin="8">
-                        <Button Content="{DynamicResource Str_Cancelar}" Command="{Binding Player.CancelarExclusaoCommand}"
-                                Style="{StaticResource ActionButton}"
-                                HorizontalAlignment="Left" VerticalAlignment="Center" />
-                        <Button Command="{Binding Player.ConfirmarExclusaoCommand}"
-                                Content="{DynamicResource Str_Eliminar}"
-                                Style="{StaticResource ActionDeletButton}"
-                                HorizontalAlignment="Right" VerticalAlignment="Center" />
-                    </Grid>
-                </Grid>
-            </Border>
-        </Grid>
+        <StackPanel Orientation="Horizontal" Margin="8,0">
+            <TextBlock Text="Ky" Style="{StaticResource TitleMain}" FontSize="28" Foreground="{DynamicResource TextSecondaryBrush}"
+                       HorizontalAlignment="Center" VerticalAlignment="Top" Margin="8" />
+        </StackPanel>
 
         <!-- ===== MODAL: NOVA PLAYLIST ===== -->
         <Grid Visibility="{Binding MostrarModalCriarPlaylist, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <Border Background="{DynamicResource SurfaceOverlayBrush}" Opacity="0.25">
+            <Border Background="{DynamicResource SurfaceOverlayBrush}" Opacity="0.25"
+                    WindowChrome.IsHitTestVisibleInChrome="True">
                 <i:Interaction.Triggers>
                     <i:EventTrigger EventName="MouseLeftButtonUp">
                         <i:InvokeCommandAction Command="{Binding FecharModalCommand}" />
@@ -642,7 +1695,7 @@
                              Style="{StaticResource TextBoxExtend}"
                              Height="Auto"
                              Margin="0,8"
-                             BorderThickness="0"
+                             BorderThickness="1"
                              BorderBrush="{DynamicResource BorderBrush2}"
                              Background="{DynamicResource SurfaceRaisedBrush}"
                              FontSize="12"
@@ -661,7 +1714,8 @@
 
         <!-- ===== MODAL: CONFIRMAR EXCLUSÃO Playlist ===== -->
         <Grid Visibility="{Binding MostrarConfirmacaoExclusaoPlaylist, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <Border Background="{DynamicResource SurfaceOverlayBrush}" Opacity="0.25">
+            <Border Background="{DynamicResource SurfaceOverlayBrush}" Opacity="0.25"
+                    WindowChrome.IsHitTestVisibleInChrome="True">
                 <i:Interaction.Triggers>
                     <i:EventTrigger EventName="MouseLeftButtonUp">
                         <i:InvokeCommandAction Command="{Binding CancelarExclusaoPlaylistCommand}" />
@@ -737,414 +1791,10 @@
             </Border>
         </Grid>
 
-        <!-- LETRAS -->
-        <Grid Background="{DynamicResource SurfaceBrush}" Focusable="True" Panel.ZIndex="10">
-            <Grid.RenderTransform>
-                <TranslateTransform Y="100" />
-            </Grid.RenderTransform>
-            <Grid.Style>
-                <Style TargetType="Grid">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Player.MostrarLetra}" Value="True">
-                            <DataTrigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Visible}" />
-                                        </ObjectAnimationUsingKeyFrames>
-                                        <DoubleAnimation
-                                            Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
-                                            From="100" To="0" Duration="0:0:0.10" />
-                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.10" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </DataTrigger.EnterActions>
-                            <DataTrigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation
-                                            Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
-                                            From="0" To="100" Duration="0:0:0.10" />
-                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0" Duration="0:0:0.10" />
-                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.20" Value="{x:Static Visibility.Collapsed}" />
-                                        </ObjectAnimationUsingKeyFrames>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </DataTrigger.ExitActions>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Grid.Style>
-
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
-
-            <!-- Botão fechar -->
-            <Grid Grid.Row="0" Height="auto">
-                <Button ToolTip="{DynamicResource Str_Fechar}" Style="{StaticResource IconButton}"
-                        HorizontalAlignment="Center" Height="auto" Padding="16,8" Width="auto"
-                        Command="{Binding Player.FecharLetraCommand}">
-                    <Border Width="40" Height="4" Background="{DynamicResource TextMutedBrush}" Style="{StaticResource BorderCircular}" />
-                </Button>
-            </Grid>
-            <Grid Grid.Row="1" Margin="10,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <!--  COLUNA 0: Player  -->
-                <Grid Grid.Column="0" Margin="10,0">
-                    <Grid.Style>
-                        <Style TargetType="Grid">
-                            <Setter Property="Width" Value="400" />
-                            <Setter Property="Visibility" Value="Visible" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Player.OcultarControles}" Value="True">
-                                    <DataTrigger.EnterActions>
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <DoubleAnimation Storyboard.TargetProperty="Width" To="0" Duration="0:0:0.20">
-                                                    <DoubleAnimation.EasingFunction>
-                                                        <QuadraticEase EasingMode="EaseOut" />
-                                                    </DoubleAnimation.EasingFunction>
-                                                </DoubleAnimation>
-                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
-                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                                    <DiscreteObjectKeyFrame KeyTime="0:0:0.20" Value="{x:Static Visibility.Collapsed}" />
-                                                </ObjectAnimationUsingKeyFrames>
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.EnterActions>
-                                    <DataTrigger.ExitActions>
-                                        <BeginStoryboard>
-                                            <Storyboard>
-                                                <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Visibility">
-                                                    <DiscreteObjectKeyFrame KeyTime="0" Value="{x:Static Visibility.Visible}" />
-                                                </ObjectAnimationUsingKeyFrames>
-                                                <DoubleAnimation Storyboard.TargetProperty="Width" To="400" Duration="0:0:0.20">
-                                                    <DoubleAnimation.EasingFunction>
-                                                        <QuadraticEase EasingMode="EaseOut" />
-                                                    </DoubleAnimation.EasingFunction>
-                                                </DoubleAnimation>
-                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.20" />
-                                            </Storyboard>
-                                        </BeginStoryboard>
-                                    </DataTrigger.ExitActions>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Grid.Style>
-
-                    <Grid HorizontalAlignment="Center"  VerticalAlignment="Center">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="50*" />
-                            <RowDefinition Height="10*" />
-                            <RowDefinition Height="12*" />
-                            <RowDefinition Height="15*" />
-                        </Grid.RowDefinitions>
-
-                        <!-- Capa grande -->
-                        <Border Grid.Row="0" MaxHeight="360" MaxWidth="360"
-                                Background="{DynamicResource SurfaceBrush}"
-                                ClipToBounds="True"
-                                CornerRadius="16"
-                                Style="{StaticResource BorderClip}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-
-                            <Grid ClipToBounds="True" x:Name="RootGrid">
-                                <Image Source="{Binding Player.MusicaAtual.Image, Converter={StaticResource BytesParaImagemConverter}}"
-                                       Stretch="UniformToFill"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                <iconPacks:PackIconPhosphorIcons Kind="MusicNotesFill"
-                                                                 Width="48" Height="48"
-                                                                 Foreground="{DynamicResource TextMutedBrush}"
-                                                                 HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                 Visibility="{Binding Player.MusicaAtual.Image, Converter={StaticResource NullToVisibilityConverter}}" />
-                                <Button x:Name="OverlayMiniPlayer"
-                                        HorizontalAlignment="Right" Click="AbrirMiniPlayer_Click"
-                                        VerticalAlignment="Top" Foreground="{DynamicResource TextOnAccentBrush}" Margin="10">
-                                    <Button.Style>
-                                        <Style TargetType="Button" BasedOn="{StaticResource IconButtonSmall}">
-                                            <Setter Property="Opacity" Value="0" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsMouseOver, ElementName=RootGrid}" Value="True">
-                                                    <DataTrigger.EnterActions>
-                                                        <BeginStoryboard>
-                                                            <Storyboard>
-                                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
-                                                            </Storyboard>
-                                                        </BeginStoryboard>
-                                                    </DataTrigger.EnterActions>
-                                                    <DataTrigger.ExitActions>
-                                                        <BeginStoryboard>
-                                                            <Storyboard>
-                                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15" />
-                                                            </Storyboard>
-                                                        </BeginStoryboard>
-                                                    </DataTrigger.ExitActions>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                    <iconPacks:PackIconPhosphorIcons Kind="PictureInPicture" Width="20" />
-                                </Button>
-                            </Grid>
-                        </Border>
-
-                        <!-- Título / Artista -->
-                        <Grid Grid.Row="1">
-                            <StackPanel Margin="0,16,0,0">
-                                <Grid>
-                                    <TextBlock Text="{Binding Player.MusicaAtual.Titulo, FallbackValue='Nenhuma música'}"
-                                               FontSize="22"
-                                               MaxWidth="260"
-                                               HorizontalAlignment="Left"
-                                               VerticalAlignment="Center"
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource TextPrimaryBrush}"
-                                               TextTrimming="CharacterEllipsis"
-                                               TextAlignment="Left" />
-
-                                    <StackPanel Orientation="Horizontal"  VerticalAlignment="Center"
-                                                HorizontalAlignment="Right">
-                                        <Button Command="{Binding Player.AlternarGostoCommand}"
-                                                CommandParameter="{Binding Player.MusicaAtual}"
-                                                Style="{StaticResource IconButtonSmall}"
-                                                Width="32"
-                                                Height="32"
-                                                Margin="4,0">
-                                            <iconPacks:PackIconPhosphorIcons Width="24"
-                                                                             Height="18">
-                                                <iconPacks:PackIconPhosphorIcons.Style>
-                                                    <Style TargetType="iconPacks:PackIconPhosphorIcons">
-                                                        <Setter Property="Kind"
-                                                                Value="HeartBold" />
-                                                        <Setter Property="Foreground"
-                                                                Value="{DynamicResource TextMutedBrush}" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding Player.GostoAtual}"  Value="True">
-                                                                <Setter Property="Kind" Value="HeartFill" />
-                                                                <Setter Property="Foreground"
-                                                                        Value="{DynamicResource TextError}" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </iconPacks:PackIconPhosphorIcons.Style>
-                                            </iconPacks:PackIconPhosphorIcons>
-                                        </Button>
-                                    </StackPanel>
-                                </Grid>
-                                <TextBlock Text="{Binding Player.MusicaAtual.Artista}"
-                                           FontSize="14"
-                                           MaxWidth="260"
-                                           HorizontalAlignment="Left"
-                                           Foreground="{DynamicResource TextSecondaryBrush}"
-                                           TextTrimming="CharacterEllipsis"
-                                           TextAlignment="Left"
-                                           Margin="0,0,0,20" />
-                            </StackPanel>
-                        </Grid>
-
-                        <!-- Progresso -->
-                        <StackPanel Grid.Row="2">
-                            <Slider  Style="{StaticResource PrettySlider}" HorizontalAlignment="Stretch"
-                                    Minimum="0" Maximum="{Binding Player.DuracaoTotalMs}"
-                                    Value="{Binding Player.PosicaoAtualMs}"
-                                    PreviewMouseLeftButtonDown="Slider_PreviewMouseLeftButtonDown"
-                                    PreviewMouseMove="Slider_PreviewMouseMove"
-                                    PreviewMouseLeftButtonUp="Slider_PreviewMouseUp"
-                                    PreviewMouseUp="Slider_PreviewMouseUp"
-                                    Cursor="Hand" />
-
-                            <Grid Margin="0,4,0,0">
-                                <TextBlock Text="{Binding Player.TempoAtualFormatado, FallbackValue='0:00'}"
-                                           FontSize="12"
-                                           Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Left" />
-                                <TextBlock Text="{Binding Player.TempoTotalFormatado, FallbackValue='0:00'}"
-                                           FontSize="12"
-                                           Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" />
-                            </Grid>
-                        </StackPanel>
-
-                        <!-- Controlos principais -->
-                        <StackPanel Orientation="Horizontal"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    Grid.Row="3" Margin="0,0">
-
-                            <Button Command="{Binding Player.AnteriorCommand}"
-                                    Style="{StaticResource PlayerControlButton}"
-                                    Margin="8,0" Padding="12">
-                                <Viewbox Width="auto" Height="auto" MaxHeight="46" MaxWidth="46">
-                                    <iconPacks:PackIconPhosphorIcons Kind="RewindFill" />
-                                </Viewbox>
-                            </Button>
-
-                            <Button Command="{Binding Player.AlternarPlayPauseCommand}"
-                                    Style="{StaticResource PlayerPlayButton}"
-                                    Margin="0,0" Padding="12">
-                                <Viewbox Width="auto" Height="auto" MaxHeight="44" MaxWidth="44">
-                                    <iconPacks:PackIconPhosphorIcons>
-                                        <iconPacks:PackIconPhosphorIcons.Style>
-                                            <Style TargetType="iconPacks:PackIconPhosphorIcons">
-                                                <Setter Property="Kind" Value="PlayFill" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Player.EstaTocando}" Value="True">
-                                                        <Setter Property="Kind" Value="PauseFill" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </iconPacks:PackIconPhosphorIcons.Style>
-                                    </iconPacks:PackIconPhosphorIcons>
-                                </Viewbox>
-                            </Button>
-
-                            <Button Command="{Binding Player.ProximaCommand}"
-                                    Style="{StaticResource PlayerControlButton}"
-                                    Margin="8,0" Padding="12">
-                                <Viewbox Width="auto" Height="auto" MaxHeight="46" MaxWidth="46">
-                                    <iconPacks:PackIconPhosphorIcons Kind="FastForwardFill" />
-                                </Viewbox>
-                            </Button>
-                        </StackPanel>
-                    </Grid>
-                </Grid>
-
-                <!--  COLUNA 1: Letras  -->
-                <Grid Grid.Column="1" Margin="0,8,20,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <Grid Grid.Row="0" Margin="16,0,0,8">
-                        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
-                            <TextBlock Text="{DynamicResource Str_Letras}" Foreground="{DynamicResource TextMutedBrush}"
-                                       Style="{StaticResource TitleMain}" Margin="0" />
-                        </StackPanel>
-
-                        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
-                            <Button Command="{Binding Player.AlternarControlesCommand}" Margin="6,0"
-                                    ToolTip="{DynamicResource Str_Ocultar_controles}"
-                                    Style="{StaticResource IconButtonSmall}">
-                                <iconPacks:PackIconPhosphorIcons>
-                                    <iconPacks:PackIconPhosphorIcons.Style>
-                                        <Style TargetType="iconPacks:PackIconPhosphorIcons">
-                                            <Setter Property="Kind" Value="TextOutdentBold" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding DataContext.Player.OcultarControles, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="true">
-                                                    <Setter Property="Kind" Value="TextIndentBold" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </iconPacks:PackIconPhosphorIcons.Style>
-                                </iconPacks:PackIconPhosphorIcons>
-                            </Button>
-                            <Button ToolTip="{DynamicResource Str_Rolagem}" Style="{StaticResource IconButtonSmall}"
-                                    Command="{Binding Player.AlternarScrollAutomaticoCommand}" Margin="6,0">
-                                <iconPacks:PackIconPhosphorIcons Kind="ArrowDownBold">
-                                    <iconPacks:PackIconPhosphorIcons.Style>
-                                        <Style TargetType="iconPacks:PackIconPhosphorIcons">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Player.ScrollAutomaticoAtivo}" Value="True">
-                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </iconPacks:PackIconPhosphorIcons.Style>
-                                </iconPacks:PackIconPhosphorIcons>
-                            </Button>
-                            <Button ToolTip="{DynamicResource Str_Editar}" Style="{StaticResource IconButtonSmall}"
-                                    Click="EditarLetra_Click">
-                                <iconPacks:PackIconPhosphorIcons Kind="EraserBold" />
-                            </Button>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid Grid.Row="1">
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
-                                    Visibility="{Binding Player.TemLetra, Converter={StaticResource Boolean2VisibilityReConverter}}">
-
-                            <StackPanel>
-                                <iconPacks:PackIconPhosphorIcons Kind="ListMagnifyingGlass" Width="80" Height="80"
-                                                                 HorizontalAlignment="Center" Foreground="{DynamicResource TextDisabledBrush}" />
-                                <TextBlock Text="{DynamicResource Str_Sem_Letra}"  HorizontalAlignment="Center" FontSize="14"
-                                           Foreground="{DynamicResource TextDisabledBrush}" FontFamily="{DynamicResource FonteUISemiBold}" />
-                            </StackPanel>
-                            <Button Style="{StaticResource ActionButton}"  Margin="0,10,0,0"
-                                    Click="EditarLetra_Click" Cursor="Hand">
-                                <StackPanel Orientation="Horizontal">
-                                    <iconPacks:PackIconPhosphorIcons Kind="PlusBold" Width="14" Height="14" VerticalAlignment="Center" />
-                                    <TextBlock Text="{DynamicResource Str_Add_Letra}" FontSize="14" Margin="10,0" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-
-                        <ScrollViewer x:Name="ScrollLetras"
-                                      PreviewMouseWheel="ScrollLetras_PreviewMouseWheel"
-                                      PreviewMouseDown="ScrollLetras_PreviewMouseDown"
-                                      Template="{StaticResource MeuScrollViewer}"
-                                      VerticalScrollBarVisibility="Hidden" Margin="26,0,0,22"
-                                      Visibility="{Binding Player.TemLetra, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <StackPanel>
-                                <ItemsControl x:Name="ItemsLetras" ItemsSource="{Binding Player.LetraAtual.Linhas}">
-                                    <ItemsControl.Style>
-                                        <Style TargetType="ItemsControl">
-                                            <Setter Property="ItemTemplate" Value="{StaticResource LinhaNaoSincronizada}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Player.LetraAtual.Sincronizada}" Value="True">
-                                                    <Setter Property="ItemTemplate" Value="{StaticResource LinhaSincronizada}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </ItemsControl.Style>
-                                </ItemsControl>
-                                <TextBlock x:Name="TextoFonteLetra"
-                                           HorizontalAlignment="Left"
-                                           MouseLeftButtonUp="TextoFonteLetra_Click"
-                                           VerticalAlignment="Top"
-                                           Margin="0,20"
-                                           FontSize="16"
-                                           FontFamily="{DynamicResource FonteUISemiBold}"
-                                           Foreground="{DynamicResource TextDisabledBrush}"
-                                           TextWrapping="Wrap">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Text" Value="{Binding Player.FonteTexto}" />
-                                            <Setter Property="Cursor" Value="Hand" />
-                                            <Setter Property="Visibility" Value="Visible" />
-                                            <Style.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="TextDecorations" Value="Underline" />
-                                                </Trigger>
-                                                <DataTrigger Binding="{Binding Player.FonteTexto}" Value="{x:Null}">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Player.LetraEditada}" Value="True">
-                                                    <Setter Property="Text" Value="{DynamicResource Str_LetraEditada}" />
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                    <Setter Property="Cursor" Value="Arrow" />
-                                                    <Setter Property="TextDecorations" Value="None" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </Grid>
-                </Grid>
-            </Grid>
-        </Grid>
-
         <!-- EQUALIZADOR -->
         <Grid Background="Transparent" Visibility="{Binding Player.MostrarEqualizador,Converter={StaticResource BooleanToVisibilityConverter}}" Panel.ZIndex="9">
-            <Grid Background="Transparent" Opacity="0.2">
+            <Grid Background="Transparent" Opacity="0.25"
+                  WindowChrome.IsHitTestVisibleInChrome="True">
                 <i:Interaction.Triggers>
                     <i:EventTrigger EventName="MouseLeftButtonUp">
                         <i:InvokeCommandAction Command="{Binding Player.FecharEqualizadorCommand}" />
@@ -1332,176 +1982,172 @@
             </Grid>
         </Grid>
 
-        <!-- Fila de Reproducao -->
-        <Grid Visibility="{Binding Player.MostrarFila,Converter={StaticResource BooleanToVisibilityConverter}}"  Panel.ZIndex="7">
-            <Grid Background="{DynamicResource SurfaceOverlayBrush}" Opacity="0.2">
-                <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="MouseLeftButtonUp">
-                        <i:InvokeCommandAction Command="{Binding Player.FecharFilaReproducaoCommand}" />
-                    </i:EventTrigger>
-                </i:Interaction.Triggers>
-            </Grid>
-            <Grid Background="{DynamicResource SurfaceAltBrush}"
-                  HorizontalAlignment="Right">
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Setter Property="Width" Value="0" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Player.MostrarFila,Converter={StaticResource BooleanToVisibilityConverter}}" Value="Visible">
-                                <DataTrigger.EnterActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="Width"
-                                                             To="500"
-                                                             Duration="0:0:0.05">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <QuadraticEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
-                                            </DoubleAnimation>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </DataTrigger.EnterActions>
+        <!--Modal Pesquisa-->
+        <Grid x:Name="PesquisaOverlay"
+              Panel.ZIndex="100"
+              Visibility="{Binding PesquisaAberta, Converter={StaticResource BooleanToVisibilityConverter}}">
 
-                                <DataTrigger.ExitActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="Width"
-                                                             To="0"
-                                                             Duration="0:0:0.05">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <QuadraticEase EasingMode="EaseIn" />
-                                                </DoubleAnimation.EasingFunction>
-                                            </DoubleAnimation>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </DataTrigger.ExitActions>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
+            <!-- fundo escurecido: clicar fora fecha -->
+            <Border Background="{DynamicResource SurfaceOverlayBrush}"
+                    MouseLeftButtonUp="PesquisaFundo_Click" Opacity="0.25"
+                    WindowChrome.IsHitTestVisibleInChrome="True" />
 
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="auto" />
-                    <RowDefinition Height="100*" />
-                    <RowDefinition />
-                </Grid.RowDefinitions>
-                <Grid Grid.Row="0" Margin="16,8">
-                    <TextBlock Text="{DynamicResource Str_FilaReproducao}" HorizontalAlignment="Left"  FontWeight="Medium"
-                               VerticalAlignment="Center"  FontSize="18" Foreground="{DynamicResource TextPrimaryBrush}" />
-                    <Button Command="{Binding Player.MostrarFilaReproducaoCommand}" Style="{StaticResource IconButtonSmall}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <iconPacks:PackIconPhosphorIcons Kind="TextIndent" />
-                    </Button>
-                </Grid>
-                <ListBox Grid.Row="1"
-                         x:Name="Lista"
-                         AllowDrop="True"
-                         PreviewMouseLeftButtonDown="Lista_PreviewMouseLeftButtonDown"
-                         PreviewMouseMove="Lista_PreviewMouseMove"
-                         Drop="Lista_Drop"
-                         ClipToBounds="True"
-                         ItemsSource="{Binding Player.Fila}"
-                         Padding="16,0"
-                         ItemContainerStyle="{StaticResource HoverListBoxItemStyle}"
-                         VirtualizingPanel.IsVirtualizing="True"
-                         VirtualizingPanel.VirtualizationMode="Recycling"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         ScrollViewer.VerticalScrollBarVisibility="Auto"
-                         VirtualizingPanel.ScrollUnit="Pixel"
-                         ItemTemplate="{StaticResource ListaMusicaTemplate}"
-                         ScrollViewer.CanContentScroll="True"
-                         Style="{x:Null}"
-                         Background="Transparent"
-                         BorderThickness="0" Margin="0,0,10,0">
-                    <ListBox.Resources>
-                        <Style TargetType="ScrollViewer">
-                            <Setter Property="Template" Value="{StaticResource MeuScrollViewer}" />
-                        </Style>
-                    </ListBox.Resources>
-                </ListBox>
-            </Grid>
-        </Grid>
+            <Border Width="520" MaxHeight="520"
+                    Margin="0,80,0,0"
+                    VerticalAlignment="Top" HorizontalAlignment="Center"
+                    Padding="8"
+                    CornerRadius="12"
+                    BorderThickness="1"
+                    Background="{DynamicResource SurfaceRaisedBrush}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-        <!-- Avisos -->
-        <Grid HorizontalAlignment="Right" Style="{StaticResource TransicaoEntrada}"
-              VerticalAlignment="Bottom" Margin="0,0,20,60"
-              Visibility="{Binding MostrarAvisoPastas, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+                    <StackPanel   Grid.Row="0">
+                        <TextBox x:Name="PesquisaBox"
+                                 Height="36"
+                                 Style="{StaticResource PesquisaTextBox}"
+                                 Text="{Binding TextoPesquisa, UpdateSourceTrigger=PropertyChanged}"
+                                 PreviewKeyDown="PesquisaBox_PreviewKeyDown" />
 
-            <ItemsControl Grid.Column="0"
-                          ItemsSource="{Binding PastasEmFalta}" VerticalAlignment="Center">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Margin="8,4"
-                                Padding="16,8"
-                                CornerRadius="0"
-                                Background="{DynamicResource SurfaceOverlayBrush}"
-                                BorderBrush="{DynamicResource BorderBrush2}"
-                                BorderThickness="1"
-                                Opacity="0">
-                            <Border.RenderTransform>
-                                <TranslateTransform X="20" />
-                            </Border.RenderTransform>
-
+                        <Border Height="2" Background="{DynamicResource DividerBrush}" Opacity="0.5">
                             <Border.Style>
                                 <Style TargetType="Border">
+                                    <Setter Property="Margin" Value="8,4" />
                                     <Style.Triggers>
-                                        <EventTrigger RoutedEvent="Loaded">
-                                            <BeginStoryboard>
-                                                <Storyboard>
-                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                                     From="0" To="1"
-                                                                     Duration="0:0:0.25" />
-                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
-                                                                     From="20" To="0"
-                                                                     Duration="0:0:0.25">
-                                                        <DoubleAnimation.EasingFunction>
-                                                            <CubicEase EasingMode="EaseOut" />
-                                                        </DoubleAnimation.EasingFunction>
-                                                    </DoubleAnimation>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </EventTrigger>
+                                        <DataTrigger Binding="{Binding TextoPesquisa}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                                <iconPacks:PackIconPhosphorIcons Kind="WarningBold" Width="18" Height="18"
-                                                                 Foreground="{DynamicResource TextWarning}" VerticalAlignment="Center" />
-                                <TextBlock Text="{Binding}" Margin="10,0,0,0"
-                                           Style="{StaticResource TituloSecao}"
-                                           FontFamily="{DynamicResource FonteUIMedium}"
-                                           FontSize="14"
-                                           HorizontalAlignment="Left"
-                                           TextAlignment="Left"
-                                           TextTrimming="CharacterEllipsis"
-                                           TextWrapping="NoWrap"
-                                           MaxWidth="320"
-                                           VerticalAlignment="Center" />
-                            </StackPanel>
                         </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                    </StackPanel>
 
-            <Button Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Margin="8,0,0,0"  Background="{DynamicResource ButtonSurfaceBrush}"
-                    Style="{StaticResource IconButtonSmall}"
-                    Command="{Binding FecharAvisoPastasCommand}">
-                <iconPacks:PackIconPhosphorIcons Kind="XBold"
-                                                 Width="12"
-                                                 Height="12" />
-            </Button>
+                    <ScrollViewer Grid.Row="1" Margin="0,0,0,0" Padding="8,0"
+                                  VerticalScrollBarVisibility="Auto"
+                                  Template="{StaticResource MeuScrollViewer}">
+                        <StackPanel>
+                            <StackPanel Margin="0,8,0,0" Visibility="{Binding HasItems, ElementName=ListaMusicas, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Style="{StaticResource CabecalhoPesquisa}" Text="{DynamicResource Str_Musicas}" />
+                                <ItemsControl x:Name="ListaMusicas" Margin="0,8"
+                                              ItemsSource="{Binding ResultadosMusica}"
+                                              ItemTemplate="{StaticResource ResultadoPesquisaTemplate}" />
+                            </StackPanel>
+
+                            <StackPanel Margin="0,8,0,0" Visibility="{Binding HasItems, ElementName=ListaArtistas, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Style="{StaticResource CabecalhoPesquisa}" Text="{DynamicResource Str_Artistas}" />
+                                <ItemsControl x:Name="ListaArtistas" Margin="0,8"
+                                              ItemsSource="{Binding ResultadosArtistas}"
+                                              ItemTemplate="{StaticResource GrupoArtistaResultadoTemplate}" />
+                            </StackPanel>
+
+                            <StackPanel Margin="0,8,0,0" Visibility="{Binding HasItems, ElementName=ListaAlbuns, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Style="{StaticResource CabecalhoPesquisa}" Text="{DynamicResource Str_Albuns}" />
+                                <ItemsControl x:Name="ListaAlbuns" Margin="0,8"
+                                              ItemsSource="{Binding ResultadosAlbuns}"
+                                              ItemTemplate="{StaticResource GrupoAlbumResultadoTemplate}" />
+                            </StackPanel>
+
+                            <StackPanel Margin="0,8,0,0" Visibility="{Binding HasItems, ElementName=ListaPlaylists, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Style="{StaticResource CabecalhoPesquisa}" Text="{DynamicResource Str_Playlists}" />
+                                <ItemsControl x:Name="ListaPlaylists" Margin="0,8"
+                                              ItemsSource="{Binding ResultadosPlaylists}"
+                                              ItemTemplate="{StaticResource PlaylistResultadoTemplate}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- só aparece com texto escrito -->
+                    <Button Grid.Row="2" Margin="0,8,0,0"
+                            HorizontalAlignment="Right"
+                            Content="{DynamicResource Str_Concluir}"
+                            Command="{Binding ResultadosEncontradosCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource ActionButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding TextoPesquisa}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!--Modal Excluir-->
+        <Grid Visibility="{Binding Player.MostrarConfirmacaoExclusao, Converter={StaticResource BooleanToVisibilityConverter}}" Panel.ZIndex="11">
+            <Grid Background="{DynamicResource SurfaceBrush}" Opacity="0.6">
+                <i:Interaction.Triggers>
+                    <i:EventTrigger EventName="MouseLeftButtonUp">
+                        <i:InvokeCommandAction Command="{Binding Player.CancelarExclusaoCommand}" />
+                    </i:EventTrigger>
+                </i:Interaction.Triggers>
+            </Grid>
+            <Border Width="320" Height="180" Padding="0"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.RenderTransform>
+                    <ScaleTransform ScaleX="0.85" ScaleY="0.85" />
+                </Border.RenderTransform>
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource ConfigCard}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Player.MostrarConfirmacaoExclusao}" Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                                             From="0.85" To="1" Duration="0:0:0.18">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <BackEase EasingMode="EaseOut" Amplitude="0.3" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                                             From="0.85" To="1" Duration="0:0:0.18">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <BackEase EasingMode="EaseOut" Amplitude="0.3" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                             From="0" To="1" Duration="0:0:0.15" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="2*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Viewbox Width="40" Margin="0,8" Grid.Row="0">
+                        <iconPacks:PackIconPhosphorIcons Kind="TrashSimpleFill"
+                                                         HorizontalAlignment="Center"
+                                                         Foreground="{DynamicResource TextError}" />
+                    </Viewbox>
+                    <TextBlock Text="{DynamicResource Str_ConfirmarEliminarMusica}" Grid.Row="1"
+                               TextWrapping="Wrap" Width="260"
+                               FontSize="14" TextAlignment="Center" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <Grid Grid.Row="2" Margin="8">
+                        <Button Content="{DynamicResource Str_Cancelar}" Command="{Binding Player.CancelarExclusaoCommand}"
+                                Style="{StaticResource ActionButton}"
+                                HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        <Button Command="{Binding Player.ConfirmarExclusaoCommand}"
+                                Content="{DynamicResource Str_Eliminar}"
+                                Style="{StaticResource ActionDeletButton}"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

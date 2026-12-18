@@ -11,6 +11,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Threading.Tasks;
 
 namespace KyoneMusic.Views
 {
@@ -23,7 +24,7 @@ namespace KyoneMusic.Views
         private readonly ShellViewModel _shellViewModel;
         private readonly SmtcService smtcService;
         private readonly ConfiguracaoService configuracaoService;
-        private readonly DatabaseService databaseService;
+        private readonly M3uService m3U;
         private readonly AudioPlayerService audioPlayerService;
         private readonly PlayerViewModel player;
         private HwndSource? _hwndSource;
@@ -47,7 +48,7 @@ namespace KyoneMusic.Views
             configuracaoService = App.ServiceProvider.GetRequiredService<ConfiguracaoService>();
             audioPlayerService = App.ServiceProvider.GetRequiredService<AudioPlayerService>();
             bibliotecaService = App.ServiceProvider.GetRequiredService<BibliotecaService>();
-            databaseService = App.ServiceProvider.GetRequiredService<DatabaseService>();
+            m3U = App.ServiceProvider.GetRequiredService<M3uService>();
 
             Configuracao configuracao = configuracaoService.CarregarConfiguracao();
 
@@ -74,7 +75,6 @@ namespace KyoneMusic.Views
             }
 
             this.Closing += MainWindow_Closing;
-            StateChanged += (s, e) => AtualizarIconeMaximizar();
 
             ConfigHelper.Instance.SetLang("en");
         }
@@ -84,7 +84,6 @@ namespace KyoneMusic.Views
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
-            CustomTitleBar.Apply(this, MinimizeButton, MaximizeButton, CloseButton);
             smtcService?.Inicializar(this, player);
             AtualizarCorBordaNativa();
             AtualizarCorTitle();
@@ -98,7 +97,6 @@ namespace KyoneMusic.Views
         protected override void OnDeactivated(EventArgs e)
         {
             base.OnDeactivated(e);
-            if (DataContext is MainViewModel vm) vm.PesquisaAberta = false;
         }
 
         private async Task WndProc_TratarAlteracaoDispositivoAsync()
@@ -166,32 +164,12 @@ namespace KyoneMusic.Views
                 AtualizarCorBordaNativa();
         }
 
-        private void AtualizarIconeMaximizar()
-        {
-            if (WindowState == WindowState.Maximized) {
-                MaximizeButton.Content = "\uE923"; // Duas janelas sobrepostas (Restaurar)
-            }
-            else {
-                MaximizeButton.Content = "\uE922"; // Quadrado único (Maximizar)
-            }
-        }
-
-        private void Minimize_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
-
-        private void Maximize_Click(object sender, RoutedEventArgs e)
-        {
-            if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this);
-            else SystemCommands.MaximizeWindow(this);
-        }
-
-        private void Close_Click(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
-
         /* ===== UTILS ===== */
 
         private void SalvarDados()
         {
             try {
-                databaseService.GuardarFila(player.Fila.Select(musica => musica.Caminho));
+                m3U.GuardarFila(player.Fila.ToList());
             }
             catch (Exception ex) {
                 Debug.WriteLine($"Erro ao salvar a fila ao fechar o aplicativo: {ex}");
@@ -229,32 +207,5 @@ namespace KyoneMusic.Views
             }
             SalvarDados();
         }
-
-        private void SearBar_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
-        {
-            if (DataContext is MainViewModel vm) vm.PesquisaAberta = true;
-        }
-
-        private void SearBar_PreviewKeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Escape && DataContext is MainViewModel vm) vm.PesquisaAberta = false;
-        }
-
-        private void Window_PreviewMouseDown(object sender, MouseButtonEventArgs e)
-        {
-            FocusManager.SetFocusedElement(this, this);
-            if (DataContext is MainViewModel vm) vm.PesquisaAberta = false;
-        }
-
-        private void TresPontos_Click(object sender, RoutedEventArgs e)
-        {
-            var botao = (Button)sender;
-            botao.ContextMenu.PlacementTarget = botao;
-            botao.ContextMenu.Placement = PlacementMode.Bottom;
-            botao.ContextMenu.IsOpen = true;
-        }
-
-        private void TresPontos_ContextMenuOpening(object sender, ContextMenuEventArgs e)
-            => player.CarregarPlaylistsDisponiveis();
     }
 }

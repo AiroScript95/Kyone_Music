@@ -10,8 +10,8 @@ namespace KyoneMusic.Services
 {
     public static class InstanciaUnica
     {
-        private const string NomeMutex = "ProjectKitsune_SingleInstance";
-        private const string NomePipe = "ProjectKitsune_Pipe";
+        private const string NomeMutex = "KyoneMusic_SingleInstance";
+        private const string NomePipe = "KyoneMusic_Pipe";
         private static Mutex? _mutex;
 
         public static bool EPrimeira()
@@ -35,19 +35,19 @@ namespace KyoneMusic.Services
         public static void Escutar(Action<string?> aoReceber)
         {
             Task.Run(async () =>
-            {
-                while (true) {
-                    try {
-                        using var servidor = new NamedPipeServerStream(
-                            NomePipe, PipeDirection.In, 1,
-                            PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
-                        await servidor.WaitForConnectionAsync();
-                        using var leitor = new StreamReader(servidor, Encoding.UTF8);
-                        aoReceber(await leitor.ReadLineAsync());
+                {
+                    while (true) {
+                        try {
+                            using var servidor = new NamedPipeServerStream(
+                NomePipe, PipeDirection.In, 1,
+                PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+                            await servidor.WaitForConnectionAsync();
+                            using var leitor = new StreamReader(servidor, Encoding.UTF8);
+                            aoReceber(await leitor.ReadLineAsync());
+                        }
+                        catch (IOException) { await Task.Delay(100); }
                     }
-                    catch (IOException) { await Task.Delay(100); }
-                }
-            });
+                });
         }
     }
 }

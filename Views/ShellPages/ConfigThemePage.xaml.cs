@@ -19,10 +19,25 @@ namespace KyoneMusic.Views.ShellPages
             configuracaoService = App.ServiceProvider.GetRequiredService<ConfiguracaoService>();
             InitializeComponent();
             Configuracao configuracao = configuracaoService.CarregarConfiguracao();
-            if (configuracao.FormatoLista == "List") RadioList.IsChecked = true;
-            if (configuracao.FormatoLista == "Grid") RadioGrid.IsChecked = true;
-            if (configuracao.FormatoLista == "Compact") RadioCompact.IsChecked = true;
-            else RadioList.IsChecked = true;
+            if (configuracao.FormatoLista == "List") {
+                RadioList.IsChecked = true;
+            }
+            else if (configuracao.FormatoLista == "Grid") {
+                RadioGrid.IsChecked = true;
+            }
+            else if (configuracao.FormatoLista == "Compact") {
+                RadioCompact.IsChecked = true;
+            }
+            else {
+                RadioList.IsChecked = true;
+            }
+
+            if (configuracao.ModoControle == "Horizontal") {
+                RadioHorizontal.IsChecked = true;
+            }
+            else {
+                RadioVertical.IsChecked = true;
+            }
         }
 
         private void TemaSelect_Checked(object sender, RoutedEventArgs e)
@@ -43,6 +58,22 @@ namespace KyoneMusic.Views.ShellPages
 
                 if (DataContext is ConfigThemePageViewModel viewModel) {
                     viewModel.TemaSelecionado = criterio;
+                }
+            }
+        }
+
+        private void ModoSelect_Checked(object sender, RoutedEventArgs e)
+        {
+            if (sender is RadioButton radio && radio.IsChecked == true) {
+                string criterio = radio.Name switch
+                {
+                    "RadioHorizontal" => "Horizontal",
+                    "RadioVertical" => "Vertical",
+                    _ => "Vertical"
+                };
+
+                if (DataContext is ConfigThemePageViewModel viewModel) {
+                    viewModel.MudarControle(criterio);
                 }
             }
         }

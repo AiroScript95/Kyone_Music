@@ -6,8 +6,11 @@
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              xmlns:system="clr-namespace:System;assembly=System.Runtime"
              xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:controls="clr-namespace:KyoneMusic.Views.Controls"
              xmlns:local="clr-namespace:KyoneMusic.Views.ShellPages"
              xmlns:vwp="clr-namespace:WpfToolkit.Controls;assembly=VirtualizingWrapPanel"
+             xmlns:shellpages="clr-namespace:KyoneMusic.ViewModels.ShellPages"
+             d:DataContext="{d:DesignInstance Type=shellpages:SearchResultPageViewModel}"
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
@@ -26,14 +29,15 @@
         <DataTemplate x:Key="MusicaResultadoTemplate">
             <Border CornerRadius="8" Style="{DynamicResource BorderClip}"
                     MouseLeftButtonUp="Music_MouseLeftButtonUp" BorderThickness="1"
-                    ContextMenuOpening="ContextMenu_Opening"
+                    ContextMenuOpening="ContextMenu_Opening"   Background="Transparent"
                     ContextMenu="{StaticResource MusicaContextMenu}"
                     Tag="{Binding DataContext.PlayerViewModel, RelativeSource={RelativeSource AncestorType=UserControl}}">
                 <Grid>
-                    <Grid Opacity="1">
+                    <Grid>
                         <Grid.Style>
                             <Style TargetType="Grid">
-                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="Background" Value="{DynamicResource ListSelectedBrush}" />
+                                <Setter Property="Visibility" Value="Collapsed" />
                                 <Style.Triggers>
                                     <DataTrigger Value="True">
                                         <DataTrigger.Binding>
@@ -43,7 +47,7 @@
                                                          RelativeSource="{RelativeSource AncestorType=UserControl}" />
                                             </MultiBinding>
                                         </DataTrigger.Binding>
-                                        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+                                        <Setter Property="Visibility" Value="Visible" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -52,24 +56,22 @@
                     <Grid Margin="8,6">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="100*" />
                             <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="1"
+                        <Border Grid.Column="0"
                                 Width="60"
                                 Height="60"
-                                CornerRadius="8"
+                                CornerRadius="4"
                                 Background="{DynamicResource SurfaceRaisedBrush}"
                                 Style="{StaticResource BorderClip}"
                                 ClipToBounds="True">
                             <Grid ClipToBounds="True">
-                                <Image Source="{Binding Image, Converter={StaticResource BytesParaImagemConverter},ConverterParameter=120}"
+                                <Image Source="{Binding Image, Converter={StaticResource BytesParaImagemConverter},ConverterParameter=140}"
                                        Stretch="UniformToFill"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center" />
-                                <iconPacks:PackIconPhosphorIcons Kind="MusicNotesSimpleFill"
+                                <iconPacks:PackIconPhosphorIcons Kind="MusicNoteFill"
                                                                  Width="18"
                                                                  Height="18"
                                                                  Foreground="{DynamicResource TextMutedBrush}"
@@ -79,15 +81,15 @@
                             </Grid>
                         </Border>
 
-                        <StackPanel Grid.Column="2"
-                                    VerticalAlignment="Top"
-                                    HorizontalAlignment="left"
-                                    Margin="12,0"
-                                    Background="Transparent">
+                        <StackPanel Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Margin="16,0,0,0">
                             <TextBlock Text="{Binding Titulo}"
-                                       FontWeight="SemiBold"
-                                       FontSize="14"
-
+                                       FontWeight="SemiBold" Margin="0"
+                                       FontFamily="{DynamicResource FonteUISemiBold}"
+                                       FontSize="16"
+                                       HorizontalAlignment="Left"
+                                       TextWrapping="NoWrap"
                                        TextTrimming="CharacterEllipsis">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
@@ -110,21 +112,24 @@
                                 </TextBlock.Style>
                             </TextBlock>
                             <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Left"
                                         Margin="0,4">
                                 <TextBlock Text="{Binding Artista}"
+                                           FontWeight="Medium"
+                                           FontFamily="{DynamicResource FonteUIMedium}"
                                            FontSize="12"
-                                           MaxWidth="160"
+                                           MaxWidth="120"
                                            VerticalAlignment="Center"
-
                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                            TextTrimming="CharacterEllipsis" />
                                 <TextBlock Text="•"
                                            Margin="4,0"
                                            Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <TextBlock Text="{Binding Album}"
-
+                                           FontWeight="Medium"
+                                           FontFamily="{DynamicResource FonteUIMedium}"
                                            FontSize="12"
-                                           MaxWidth="160"
+                                           MaxWidth="120"
                                            VerticalAlignment="Center"
                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                            TextTrimming="CharacterEllipsis" />
@@ -132,28 +137,11 @@
                             <StackPanel Orientation="Horizontal">
                                 <Border BorderThickness="0"
                                         Visibility="{Binding TemLetraDisponivel, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                        CornerRadius="4"
-                                        Margin="0,0,6,0" Padding="4,1">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Value="True">
-                                                    <DataTrigger.Binding>
-                                                        <MultiBinding Converter="{StaticResource MusicaAtualConverter}">
-                                                            <Binding />
-                                                            <Binding Path="DataContext.PlayerViewModel.MusicaAtual"
-                                                                     RelativeSource="{RelativeSource AncestorType=UserControl}" />
-                                                        </MultiBinding>
-                                                    </DataTrigger.Binding>
-                                                    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
+                                        CornerRadius="4" Width="auto" Height="auto"
+                                        Margin="0,0,6,0" Padding="4,1" Background="{DynamicResource SurfaceRaisedBrush}">
                                     <TextBlock Text="{DynamicResource Str_Letras}"
-
-                                               FontSize="11" FontWeight="Regular"
+                                               FontSize="12" FontWeight="Light"
+                                               FontFamily="{DynamicResource FonteUILight}"
                                                VerticalAlignment="Center"
                                                Foreground="{DynamicResource TextPrimaryBrush}" />
                                 </Border>
@@ -165,31 +153,8 @@
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </StackPanel>
-                        <StackPanel Grid.Column="3"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Margin="30,0">
-                            <StackPanel.Style>
-                                <Style TargetType="StackPanel">
-                                    <Setter Property="Visibility"
-                                            Value="Collapsed" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding DataContext.OrdemAtual,
-                                                     RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
-                                                     Value="MaisTocada">
-                                            <Setter Property="Visibility"
-                                                    Value="Visible" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </StackPanel.Style>
 
-                            <TextBlock Text="{Binding VezesTocada}"
-                                       FontSize="14"
-
-                                       Foreground="{DynamicResource TextSecondaryBrush}" />
-                        </StackPanel>
-                        <iconPacks:PackIconPhosphorIcons Grid.Column="4"
+                        <iconPacks:PackIconPhosphorIcons Grid.Column="2"
                                                          Margin="16,0"
                                                          Width="18"
                                                          Height="18"
@@ -198,7 +163,9 @@
                                 <Style TargetType="iconPacks:PackIconPhosphorIcons">
                                     <Setter Property="Foreground"
                                             Value="{DynamicResource TextMutedBrush}" />
-                                    <!--<Setter Property="Kind" Value="RegularEqualizer" />-->
+                                    <Setter Property="Kind"
+                                            Value="Waveform" />
+                                    <Setter Property="Visibility" Value="Visible" />
                                     <Style.Triggers>
                                         <DataTrigger Value="True">
                                             <DataTrigger.Binding>
@@ -208,15 +175,34 @@
                                                              RelativeSource="{RelativeSource AncestorType=UserControl}" />
                                                 </MultiBinding>
                                             </DataTrigger.Binding>
-                                            <Setter Property="Foreground"
-                                                    Value="{DynamicResource AccentBrush}" />
-                                            <Setter Property="Kind"
-                                                    Value="Waveform" />
+                                            <Setter Property="Visibility" Value="Collapsed" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </iconPacks:PackIconPhosphorIcons.Style>
                         </iconPacks:PackIconPhosphorIcons>
+
+                        <controls:BarrasEqualizador Grid.Column="2" Height="20" Width="20" Margin="16,0" VerticalAlignment="Center"
+                                                    Tocando="{Binding DataContext.PlayerViewModel.EstaTocando,
+                                                    RelativeSource={RelativeSource AncestorType=UserControl}}">
+                            <controls:BarrasEqualizador.Style>
+                                <Style TargetType="controls:BarrasEqualizador">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Value="True">
+                                            <DataTrigger.Binding>
+                                                <MultiBinding Converter="{StaticResource MusicaAtualConverter}">
+                                                    <Binding />
+                                                    <Binding Path="DataContext.PlayerViewModel.MusicaAtual"
+                                                             RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                                </MultiBinding>
+                                            </DataTrigger.Binding>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </controls:BarrasEqualizador.Style>
+                        </controls:BarrasEqualizador>
                     </Grid>
                 </Grid>
             </Border>
@@ -246,7 +232,7 @@
                         <Grid>
                             <Image Source="{Binding Capa, Converter={StaticResource BytesParaImagemConverter}, ConverterParameter=240}"
                                    Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            <iconPacks:PackIconPhosphorIcons Kind="User" Width="32" Height="32"
+                            <iconPacks:PackIconPhosphorIcons Kind="MicrophoneFill" Width="32" Height="32"
                                                              Foreground="{DynamicResource TextMutedBrush}"
                                                              HorizontalAlignment="Center" VerticalAlignment="Center"
                                                              Visibility="{Binding Capa, Converter={StaticResource NullToVisibilityConverter}}" />
@@ -256,16 +242,16 @@
                     <StackPanel Grid.Row="1" Margin="0,8,0,0">
                         <TextBlock Text="{Binding Nome}" ToolTip="{Binding Nome}"
                                    FontSize="14" FontWeight="DemiBold"
-
+                                   TextAlignment="Center"
                                    Foreground="{DynamicResource TextPrimaryBrush}"
                                    TextTrimming="CharacterEllipsis"
-                                   HorizontalAlignment="Center" />
+                                   HorizontalAlignment="Stretch" />
 
                         <TextBlock Text="{Binding ListaMusicas[0], FallbackValue=''}" FontSize="12"
                                    Foreground="{DynamicResource TextMutedBrush}"
                                    TextTrimming="CharacterEllipsis"
-
-                                   HorizontalAlignment="Center" Margin="8,2,8,0" />
+                                   TextAlignment="Center"
+                                   HorizontalAlignment="Stretch" Margin="0,2,0,0" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -333,49 +319,51 @@
         </DataTemplate>
 
         <DataTemplate x:Key="PlaylistCard">
-            <Border Height="120" Margin="6" CornerRadius="16"
-                    ClipToBounds="True" BorderThickness="0"
+
+            <Border Height="120" Margin="6"
+                    CornerRadius="16"
+                    ClipToBounds="True"
                     Style="{StaticResource BorderClip}"
-                    Background="Transparent" Cursor="Hand">
-                <Border.InputBindings>
-                    <MouseBinding Gesture="LeftClick"
-                                  Command="{Binding DataContext.AbrirPlaylistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                  CommandParameter="{Binding Playlist}" />
-                </Border.InputBindings>
+                    BorderThickness="0"
+                    MouseLeftButtonUp="Playlist_MouseLeftButtonUp"
+                    Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    Cursor="Hand">
                 <Grid>
-                    <Grid Background="{DynamicResource GradientBackground}" Opacity="0.85" />
+                    <Grid Background="{DynamicResource SurfaceOverlayBrush}" Opacity="1" />
                     <Grid Margin="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="60*" />
                         </Grid.ColumnDefinitions>
-
-                        <Border CornerRadius="8" Width="100" Height="100" ClipToBounds="True"
-                                Background="{DynamicResource SurfaceRaisedBrush}"
-                                Style="{StaticResource BorderClip}">
-                            <Grid>
-                                <Image Source="{Binding Capa, Converter={StaticResource BytesParaImagemConverter}, ConverterParameter=240}"
-                                       Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                <iconPacks:PackIconPhosphorIcons Kind="MusicNotesSimpleFill" Width="32" Height="32"
-                                                                 Foreground="{DynamicResource TextMutedBrush}"
-                                                                 HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                                 Visibility="{Binding Capa, Converter={StaticResource NullToVisibilityConverter}}" />
-                            </Grid>
-                        </Border>
-
-                        <Grid Grid.Column="1" Margin="16,0,0,0">
-                            <Border Background="#00000090" CornerRadius="10" Padding="8,2" Margin="6"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top">
-                                <TextBlock Text="{Binding Playlist.NumMusicas, StringFormat={}{0:D2}}"
-                                           FontSize="12" FontWeight="Bold"
-                                           Foreground="{DynamicResource TextMutedBrush}" />
+                        <!-- Capa quadrada, topo -->
+                        <Grid Grid.Column="0">
+                            <Border CornerRadius="8" Width="100"
+                                    Height="100"
+                                    Background="{DynamicResource SurfaceRaisedBrush}"
+                                    Style="{StaticResource BorderClip}"
+                                    ClipToBounds="True">
+                                <Grid>
+                                    <Image Source="{Binding Capa, Converter={StaticResource BytesParaImagemConverter},ConverterParameter=200}"
+                                           Stretch="UniformToFill"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                                    <iconPacks:PackIconPhosphorIcons Kind="PlaylistBold"
+                                                                     Width="32" Height="32"
+                                                                     Foreground="{DynamicResource TextMutedBrush}"
+                                                                     HorizontalAlignment="Center"
+                                                                     VerticalAlignment="Center"
+                                                                     Visibility="{Binding Capa, Converter={StaticResource NullToVisibilityConverter}}" />
+                                </Grid>
                             </Border>
+                        </Grid>
+                        <Grid Grid.Column="1" Margin="16,0,0,0">
 
+                            <!-- Nome -->
                             <StackPanel>
-                                <TextBlock FontSize="16" FontWeight="DemiBold"
-
+                                <TextBlock FontSize="16" FontFamily="{DynamicResource FonteUISemiBold}"
                                            Foreground="{DynamicResource TextPrimaryBrush}"
-                                           TextTrimming="CharacterEllipsis" Margin="0,8,0,4">
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,8,0,4">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Text" Value="{Binding Playlist.Name}" />
@@ -387,23 +375,44 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
+                                <TextBlock Text="{Binding Playlist.NumMusicas}"
+                                           FontSize="12"
+                                           FontFamily="{DynamicResource FonteUIMedium}"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
 
-                                <ItemsControl ItemsSource="{Binding ListaMusicas}" Margin="0,5">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" Margin="0,4">
-                                                <iconPacks:PackIconPhosphorIcons Kind="MusicNotesSimpleFill" Width="12" Height="12"
-                                                                                 Foreground="{DynamicResource TextMutedBrush}" />
-                                                <TextBlock Margin="8,0" Text="{Binding}" FontSize="12"
-                                                           TextTrimming="CharacterEllipsis"
-                                                           Foreground="{DynamicResource TextMutedBrush}" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                <!-- Duas músicas de exemplo -->
+                                <StackPanel Margin="0,5">
+                                    <ItemsControl ItemsSource="{Binding ListaMusicas}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Margin="0,4">
+                                                    <iconPacks:PackIconPhosphorIcons Kind="MusicNoteFill" Foreground="{DynamicResource TextMutedBrush}" Width="12" Height="12" />
+                                                    <TextBlock Margin="8,0" Text="{Binding}" MaxWidth="140"
+                                                               FontSize="12" TextTrimming="CharacterEllipsis"
+                                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
                             </StackPanel>
                         </Grid>
                     </Grid>
+                    <Button Style="{StaticResource IconButton}"
+                            Command="{Binding DataContext.TocarPlaylistCommand,
+                            RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding Playlist}"
+                            Background="{DynamicResource AccentBrush}"
+                            Margin="8"
+                            Width="40"
+                            Height="40"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom"
+                            BorderBrush="{DynamicResource AccentLightBrush}"
+                            Panel.ZIndex="12"
+                            Foreground="{DynamicResource TextOnAccentBrush}">
+                        <iconPacks:PackIconPhosphorIcons Kind="PlayFill" />
+                    </Button>
                 </Grid>
             </Border>
         </DataTemplate>
@@ -469,8 +478,7 @@
                             <TextBlock Text="{DynamicResource Str_VerMais}" TextDecorations="Underline" />
                         </Button>
                     </Grid>
-                    <ListBox Style="{x:Null}"
-                             ItemsSource="{Binding ResultadosMusica}"
+                    <ListBox ItemsSource="{Binding ResultadosMusica}"
                              ItemTemplate="{StaticResource MusicaResultadoTemplate}"
                              ItemContainerStyle="{StaticResource HoverListBoxItemStyle}"
                              Margin="6,0"
@@ -478,13 +486,24 @@
                              VirtualizingPanel.VirtualizationMode="Recycling"
                              ScrollViewer.VerticalScrollBarVisibility="Disabled"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             ScrollViewer.CanContentScroll="False"
-                             VirtualizingPanel.IsVirtualizing="False">
+                             ScrollViewer.CanContentScroll="True"
+                             VirtualizingPanel.IsVirtualizing="True">
                         <ListBox.Resources>
                             <Style TargetType="ScrollViewer">
                                 <Setter Property="Template" Value="{StaticResource MeuScrollViewer}" />
                             </Style>
                         </ListBox.Resources>
+                        <ListBox.Style>
+                            <Style TargetType="ListBox">
+                                <Setter Property="ItemsPanel">
+                                    <Setter.Value>
+                                        <ItemsPanelTemplate>
+                                            <vwp:VirtualizingWrapPanel ItemSize="400,86" StretchItems="True"  MaxHeight="600" />
+                                        </ItemsPanelTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.Style>
                     </ListBox>
                 </StackPanel>
 

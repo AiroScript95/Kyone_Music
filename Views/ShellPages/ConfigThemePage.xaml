@@ -10,6 +10,8 @@
              xmlns:svg="http://sharpvectors.codeplex.com/svgc/"
              xmlns:vm="clr-namespace:KyoneMusic.ViewModels"
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:shellpages="clr-namespace:KyoneMusic.ViewModels.ShellPages"
+             d:DataContext="{d:DesignInstance Type=shellpages:ConfigThemePageViewModel}"
              mc:Ignorable="d"
              d:DesignHeight="700" d:DesignWidth="1000">
     <Grid ClipToBounds="True" Background="{DynamicResource SurfaceBrush}">
@@ -19,257 +21,451 @@
                 <RowDefinition Height="100" />
             </Grid.RowDefinitions>
             <Grid Grid.Row="0">
-                <Button Command="{Binding VoltarCommand}"
-                        HorizontalAlignment="Left" VerticalAlignment="Top"
-                        Background="{DynamicResource SurfaceRaisedBrush}"
-                        BorderThickness="0"
-                        Width="40" Height="40"
-                        hc:BorderElement.CornerRadius="50"
-                        Foreground="{DynamicResource TextSecondaryBrush}"
-                        Margin="10">
-                    <iconPacks:PackIconPhosphorIcons Kind="ArrowUUpLeftBold" Width="18" Height="18" />
-                </Button>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="20,8">
-                    <RadioButton x:Name="RadioList" Style="{StaticResource IconFormat}" Checked="FormatoSelect_Checked">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconPhosphorIcons Kind="ListBold" />
-                            <TextBlock Text="{DynamicResource Str_Lista}" Margin="10,0" FontSize="14" />
-                        </StackPanel>
-                    </RadioButton>
-                    <RadioButton x:Name="RadioCompact" Style="{StaticResource IconFormat}" Checked="FormatoSelect_Checked" Margin="8,0">
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconPhosphorIcons Kind="List" />
-                            <TextBlock Text="Compact" Margin="10,0" FontSize="14" />
-                        </StackPanel>
-                    </RadioButton>
-                    <RadioButton x:Name="RadioGrid" Style="{StaticResource IconFormat}" Checked="FormatoSelect_Checked" >
-                        <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconPhosphorIcons Kind="SquaresFourBold" />
-                            <TextBlock Text="{DynamicResource Str_Grade}" Margin="10,0" FontSize="14" />
-                        </StackPanel>
-                    </RadioButton>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="65" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- ===== Botão voltar ===== -->
+                <StackPanel  Grid.Row="0" Orientation="Horizontal" Margin="8"
+                            HorizontalAlignment="Left" VerticalAlignment="Top">
+                    <Button Grid.Row="0" Command="{Binding VoltarCommand}"
+                            Background="{DynamicResource SurfaceRaisedBrush}"
+                            BorderThickness="0"
+                            Width="40" Height="40"
+                            hc:BorderElement.CornerRadius="50"
+                            Foreground="{DynamicResource TextSecondaryBrush}"
+                            >
+                        <iconPacks:PackIconPhosphorIcons Kind="ArrowUUpLeftBold" Width="18" Height="18" />
+                    </Button>
+                    <TextBlock Text="{DynamicResource Str_Personalizar}" Style="{StaticResource TitleMain}"/>
                 </StackPanel>
-                <Border Width="600" Height="350" Background="{DynamicResource SurfaceBrush}"
-                        BorderThickness="1"
-                        CornerRadius="8">
-                    <Border.Style>
-                        <Style TargetType="Border" BasedOn="{StaticResource BorderClip}">
-                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
-                            <Setter Property="CornerRadius" Value="8" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Border}" Value="Normal">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding Border}" Value="Color">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding Border}" Value="Color2">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentAltBrush}" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding Border}" Value="Color3">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentTertiaryBrush}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
-                    <Grid ClipToBounds="True">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="36" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="25" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <Border Grid.Row="1" Grid.Column="1" CornerRadius="5"
-                                Style="{StaticResource BorderClip}"
-                                BorderBrush="{DynamicResource BorderBrush2}">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="{DynamicResource SurfaceAlt}" Offset="0" />
-                                    <GradientStop Color="{DynamicResource Surface}" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Grid ClipToBounds="True">
-                                <Grid Visibility="{Binding MostrarImage,Converter={StaticResource BooleanToVisibilityConverter}}"
-                                      HorizontalAlignment="Left" VerticalAlignment="Center">
-                                    <Image ClipToBounds="True" Stretch="UniformToFill" HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           Source="{Binding ImagemBackground, Converter={StaticResource StringParaImagemConverter}}" />
-                                </Grid>
-                                <Grid Background="{DynamicResource GradientBackground}" Opacity="0.5"></Grid>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="180" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.Resources>
-                                        <DataTemplate x:Key="ListPreviewTemplate">
-                                            <StackPanel  Margin="10,0" Orientation="Horizontal">
-                                                <Grid Width="320" HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <Border Background="{DynamicResource SurfaceRaisedBrush}" Width="35" Height="35"
-                                                                HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="5">
-                                                            <iconPacks:PackIconPhosphorIcons Kind="MusicNotesBold" HorizontalAlignment="Center"
-                                                                                             VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
-                                                        </Border>
-                                                        <StackPanel Margin="10" VerticalAlignment="Center">
-                                                            <Border Height="8" Width="80" CornerRadius="2"
-                                                                    Background="{DynamicResource TextMutedBrush}"
-                                                                    HorizontalAlignment="Left" Margin="0,0,0,4" />
-                                                            <Border Height="4" Width="40" CornerRadius="2"
-                                                                    Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
-                                                                    HorizontalAlignment="Left" Margin="0,0,0,4" />
-                                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                                                                <Border Height="8" Width="20" CornerRadius="2"
-                                                                        Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
-                                                                        HorizontalAlignment="Left" Margin="0,0,0,0" />
-                                                                <Border Height="8" Width="20" CornerRadius="2"
-                                                                        Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
-                                                                        HorizontalAlignment="Left" Margin="0,0,0,0" />
-                                                            </StackPanel>
-                                                        </StackPanel>
-                                                    </StackPanel>
-                                                    <iconPacks:PackIconPhosphorIcons Kind="Waveform" HorizontalAlignment="Right"
-                                                                                     VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
-                                                </Grid>
-                                            </StackPanel>
-                                        </DataTemplate>
-                                        <DataTemplate x:Key="CompactPreviewTemplate">
-                                            <StackPanel Margin="10,0" Orientation="Horizontal">
-                                                <Grid Width="140" HorizontalAlignment="Stretch" VerticalAlignment="Center">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <StackPanel Margin="10" VerticalAlignment="Center">
-                                                            <Border Height="8" Width="80" CornerRadius="2"
-                                                                    Background="{DynamicResource TextMutedBrush}"
-                                                                    HorizontalAlignment="Left" Margin="0,0,0,4" />
-                                                            <Border Height="4" Width="40" CornerRadius="2"
-                                                                    Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
-                                                                    HorizontalAlignment="Left" Margin="0,0,0,4" />
-                                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                                                                <Border Height="8" Width="20" CornerRadius="2"
-                                                                        Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
-                                                                        HorizontalAlignment="Left" Margin="0,0,0,0" />
-                                                                <Border Height="8" Width="20" CornerRadius="2"
-                                                                        Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
-                                                                        HorizontalAlignment="Left" Margin="0,0,0,0" />
-                                                            </StackPanel>
-                                                        </StackPanel>
-                                                    </StackPanel>
-                                                    <iconPacks:PackIconPhosphorIcons Kind="Waveform" HorizontalAlignment="Right"
-                                                                                     VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
-                                                </Grid>
-                                            </StackPanel>
-                                        </DataTemplate>
 
-                                        <DataTemplate x:Key="GridPreviewTemplate">
-                                            <Border Width="70" Margin="4">
-                                                <StackPanel>
-                                                    <Border Width="60" Height="60" CornerRadius="5"
-                                                            Background="{DynamicResource SurfaceRaisedBrush}">
-                                                        <iconPacks:PackIconPhosphorIcons Kind="MusicNotesFill" HorizontalAlignment="Center"
-                                                                                         VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
-                                                    </Border>
-                                                    <Border Height="6" Width="50" CornerRadius="2"
-                                                            Background="{DynamicResource TextMutedBrush}"
-                                                            HorizontalAlignment="Left" Margin="0,6,0,4" />
-                                                    <Border Height="4" Width="30" CornerRadius="2"
-                                                            Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
-                                                            HorizontalAlignment="Left" />
-                                                </StackPanel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </Grid.Resources>
+                <!-- ===== Linha central: Controlos | Preview | Lista ===== -->
+                <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                                    <Grid Grid.Column="0" Background="{DynamicResource SurfaceAltBrush}">
-                                        <StackPanel Margin="10">
-                                            <!-- Capa (placeholder) -->
-                                            <Border Height="160" CornerRadius="4"
-                                                    Background="{DynamicResource SurfaceRaisedBrush}"
-                                                    Margin="0,0,0,8" />
+                    <!-- ESQUERDA: Controlos -->
+                    <StackPanel x:Name="GrupoControlos" Grid.Column="0" Width="140"
+                                Background="Transparent" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="Controlos" Style="{StaticResource TituloSecao}"
+                                   FontFamily="{DynamicResource FonteUIMedium}" FontSize="12" />
+                        <TextBlock Text="Onde fica o player" FontSize="11"
+                                   Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,8" />
 
-                                            <!-- Título/artista (placeholder) -->
-                                            <Border Height="8" Width="100" CornerRadius="2"
-                                                    Background="{DynamicResource TextMutedBrush}"
-                                                    HorizontalAlignment="Left" Margin="0,0,0,4" />
-                                            <Border Height="6" Width="60" CornerRadius="2"
-                                                    Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
-                                                    HorizontalAlignment="Left" Margin="0,0,0,10" />
+                        <RadioButton x:Name="RadioVertical" Style="{StaticResource IconFormat}"
+                                     Checked="ModoSelect_Checked" Height="44" Margin="0,0,0,6"
+                                     HorizontalContentAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconPhosphorIcons Kind="SidebarSimpleBold" VerticalAlignment="Center" />
+                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Vertical" FontSize="12" />
+                                    <TextBlock Text="Ao lado" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </RadioButton>
 
-                                            <!-- Seek bar (placeholder) -->
-                                            <Border Height="3" CornerRadius="2"
-                                                    Background="{DynamicResource TextMutedBrush}" Opacity="0.4"
-                                                    Margin="0,10,0,10" />
+                        <RadioButton x:Name="RadioHorizontal" Style="{StaticResource IconFormat}"
+                                     Checked="ModoSelect_Checked" Height="44"
+                                     HorizontalContentAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconPhosphorIcons Kind="SquareHalfBottomBold" VerticalAlignment="Center" />
+                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Horizontal" FontSize="12" />
+                                    <TextBlock Text="Em baixo" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
 
-                                            <!-- Controlos -->
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,20">
-                                                <iconPacks:PackIconPhosphorIcons Kind="RewindFill" Width="14" Margin="4,0" VerticalAlignment="Center"
-                                                                                 Foreground="{DynamicResource TextSecondaryBrush}" />
-                                                <iconPacks:PackIconPhosphorIcons Kind="PlayFill" Width="20" Height="20" Margin="4,0" VerticalAlignment="Center"
-                                                                                 Foreground="{DynamicResource AccentBrush}" />
-                                                <iconPacks:PackIconPhosphorIcons Kind="FastForward" Width="14" Margin="4,0" VerticalAlignment="Center"
-                                                                                 Foreground="{DynamicResource TextSecondaryBrush}" />
-                                            </StackPanel>
-
-                                            <!-- Letras / shuffle-repeat -->
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <Border Width="60" CornerRadius="6" Height="14" Background="{DynamicResource SurfaceBrush}"></Border>
-                                            </StackPanel>
-                                        </StackPanel>
+                    <!-- CENTRO: Preview -->
+                    <Border Grid.Column="1" Width="600" Height="350" Background="{DynamicResource SurfaceBrush}"
+                            BorderThickness="1">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource BorderClip}">
+                                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
+                                <Setter Property="CornerRadius" Value="4" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Border}" Value="Normal">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Border}" Value="Color">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Border}" Value="Color2">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentAltBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Border}" Value="Color3">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentTertiaryBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid ClipToBounds="True">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="36" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="25" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="1" Grid.Column="1" CornerRadius="8,0,0,0"
+                                    Style="{StaticResource BorderClip}" Background="{DynamicResource SurfaceAltBrush}">
+                                <Grid ClipToBounds="True">
+                                    <Grid Visibility="{Binding MostrarImage,Converter={StaticResource BooleanToVisibilityConverter}}"
+                                          HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <Image ClipToBounds="True" Stretch="UniformToFill" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Source="{Binding ImagemBackground, Converter={StaticResource StringParaImagemConverter}}" />
                                     </Grid>
-                                    <ItemsControl Grid.Column="1" Margin="5,15">
-                                        <ItemsControl.ItemsSource>
-                                            <x:Array Type="{x:Type sys:Int32}">
-                                                <sys:Int32>0</sys:Int32>
-                                                <sys:Int32>1</sys:Int32>
-                                                <sys:Int32>2</sys:Int32>
-                                                <sys:Int32>3</sys:Int32>
-                                                <sys:Int32>4</sys:Int32>
-                                                <sys:Int32>5</sys:Int32>
-                                                <sys:Int32>6</sys:Int32>
-                                            </x:Array>
-                                        </ItemsControl.ItemsSource>
-                                        <ItemsControl.Style>
-                                            <Style TargetType="ItemsControl">
-                                                <Setter Property="ItemTemplate" Value="{StaticResource ListPreviewTemplate}" />
-                                                <Setter Property="ItemsPanel">
-                                                    <Setter.Value>
-                                                        <ItemsPanelTemplate>
-                                                            <StackPanel Orientation="Vertical" />
-                                                        </ItemsPanelTemplate>
-                                                    </Setter.Value>
-                                                </Setter>
+                                    <Grid>
+                                        <Grid.Style>
+                                            <Style TargetType="Grid">
+                                                <Setter Property="Opacity" Value="0.66" />
+                                                <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding FormatoLista}" Value="Grid">
-                                                        <Setter Property="ItemTemplate" Value="{StaticResource GridPreviewTemplate}" />
-                                                        <Setter Property="ItemsPanel">
-                                                            <Setter.Value>
-                                                                <ItemsPanelTemplate>
-                                                                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" />
-                                                                </ItemsPanelTemplate>
-                                                            </Setter.Value>
-                                                        </Setter>
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding FormatoLista}" Value="Compact">
-                                                        <Setter Property="ItemTemplate" Value="{StaticResource CompactPreviewTemplate}" />
-                                                        <Setter Property="ItemsPanel">
-                                                            <Setter.Value>
-                                                                <ItemsPanelTemplate>
-                                                                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" />
-                                                                </ItemsPanelTemplate>
-                                                            </Setter.Value>
-                                                        </Setter>
+                                                    <DataTrigger Binding="{Binding MostrarImage}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource SurfaceOverlayBrush}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </ItemsControl.Style>
-                                    </ItemsControl>
+                                        </Grid.Style>
+                                    </Grid>
+
+                                    <!-- Grid interno: coluna 0 = player lateral (Auto), coluna 1 = lista; linha 1 = barra horizontal -->
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <Grid.Resources>
+                                            <!-- Contorno tracejado do hover (reutilizado nos 3 sítios via Tag) -->
+                                            <Style x:Key="Destaque" TargetType="Rectangle">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Setter Property="IsHitTestVisible" Value="False" />
+                                                <Setter Property="Margin" Value="3" />
+                                                <Setter Property="RadiusX" Value="6" />
+                                                <Setter Property="RadiusY" Value="6" />
+                                                <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                                                <Setter Property="StrokeThickness" Value="1.5" />
+                                                <Setter Property="StrokeDashArray" Value="4 3" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+
+                                            <DataTemplate x:Key="ListPreviewTemplate">
+                                                <StackPanel  Margin="10,0" Orientation="Horizontal">
+                                                    <Grid Width="320" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Border Background="{DynamicResource SurfaceRaisedBrush}" Width="35" Height="35"
+                                                                    HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="5">
+                                                                <iconPacks:PackIconPhosphorIcons Kind="MusicNotesBold" HorizontalAlignment="Center"
+                                                                                                 VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                                                            </Border>
+                                                            <StackPanel Margin="10" VerticalAlignment="Center">
+                                                                <Border Height="8" Width="80" CornerRadius="2"
+                                                                        Background="{DynamicResource TextMutedBrush}"
+                                                                        HorizontalAlignment="Left" Margin="0,0,0,4" />
+                                                                <Border Height="4" Width="40" CornerRadius="2"
+                                                                        Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
+                                                                        HorizontalAlignment="Left" Margin="0,0,0,4" />
+                                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                                                    <Border Height="8" Width="20" CornerRadius="2"
+                                                                            Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
+                                                                            HorizontalAlignment="Left" Margin="0,0,0,0" />
+                                                                    <Border Height="8" Width="20" CornerRadius="2"
+                                                                            Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
+                                                                            HorizontalAlignment="Left" Margin="0,0,0,0" />
+                                                                </StackPanel>
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                        <iconPacks:PackIconPhosphorIcons Kind="Waveform" HorizontalAlignment="Right"
+                                                                                         VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                                                    </Grid>
+                                                </StackPanel>
+                                            </DataTemplate>
+
+                                            <DataTemplate x:Key="CompactPreviewTemplate">
+                                                <StackPanel Margin="10,0" Orientation="Horizontal">
+                                                    <Grid Width="140" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <StackPanel Margin="10" VerticalAlignment="Center">
+                                                                <Border Height="8" Width="80" CornerRadius="2"
+                                                                        Background="{DynamicResource TextMutedBrush}"
+                                                                        HorizontalAlignment="Left" Margin="0,0,0,4" />
+                                                                <Border Height="4" Width="40" CornerRadius="2"
+                                                                        Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
+                                                                        HorizontalAlignment="Left" Margin="0,0,0,4" />
+                                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                                                    <Border Height="8" Width="20" CornerRadius="2"
+                                                                            Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
+                                                                            HorizontalAlignment="Left" Margin="0,0,0,0" />
+                                                                    <Border Height="8" Width="20" CornerRadius="2"
+                                                                            Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
+                                                                            HorizontalAlignment="Left" Margin="0,0,0,0" />
+                                                                </StackPanel>
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                        <iconPacks:PackIconPhosphorIcons Kind="Waveform" HorizontalAlignment="Right"
+                                                                                         VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                                                    </Grid>
+                                                </StackPanel>
+                                            </DataTemplate>
+
+                                            <DataTemplate x:Key="GridPreviewTemplate">
+                                                <Border Width="70" Margin="4">
+                                                    <StackPanel>
+                                                        <Border Width="60" Height="60" CornerRadius="5"
+                                                                Background="{DynamicResource SurfaceRaisedBrush}">
+                                                            <iconPacks:PackIconPhosphorIcons Kind="MusicNotesFill" HorizontalAlignment="Center"
+                                                                                             VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                                                        </Border>
+                                                        <Border Height="6" Width="50" CornerRadius="2"
+                                                                Background="{DynamicResource TextMutedBrush}"
+                                                                HorizontalAlignment="Left" Margin="0,6,0,4" />
+                                                        <Border Height="4" Width="30" CornerRadius="2"
+                                                                Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
+                                                                HorizontalAlignment="Left" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </Grid.Resources>
+
+                                        <!-- PLAYER LATERAL (modo vertical) -->
+                                        <Border Grid.Column="0" Width="180" Background="{DynamicResource SurfaceBrush}" Margin="0"
+                                                BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="1" CornerRadius="8,0,0,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ModoControloHorizontal}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <Grid>
+
+                                                <StackPanel Margin="10">
+                                                    <!-- Capa (placeholder) -->
+                                                    <Border Height="160" CornerRadius="4"
+                                                            Background="{DynamicResource SurfaceRaisedBrush}"
+                                                            Margin="0,0,0,8" />
+
+                                                    <!-- Título/artista (placeholder) -->
+                                                    <Border Height="8" Width="100" CornerRadius="2"
+                                                            Background="{DynamicResource TextMutedBrush}"
+                                                            HorizontalAlignment="Left" Margin="0,0,0,4" />
+                                                    <Border Height="6" Width="60" CornerRadius="2"
+                                                            Background="{DynamicResource TextMutedBrush}" Opacity="0.6"
+                                                            HorizontalAlignment="Left" Margin="0,0,0,10" />
+
+                                                    <!-- Seek bar (placeholder) -->
+                                                    <Border Height="3" CornerRadius="2"
+                                                            Background="{DynamicResource TextMutedBrush}" Opacity="0.4"
+                                                            Margin="0,10,0,10" />
+
+                                                    <!-- Controlos -->
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,20">
+                                                        <iconPacks:PackIconPhosphorIcons Kind="RewindFill" Width="14" Margin="4,0" VerticalAlignment="Center"
+                                                                                         Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                        <iconPacks:PackIconPhosphorIcons Kind="PlayFill" Width="20" Height="20" Margin="4,0" VerticalAlignment="Center"
+                                                                                         Foreground="{DynamicResource AccentBrush}" />
+                                                        <iconPacks:PackIconPhosphorIcons Kind="FastForward" Width="14" Margin="4,0" VerticalAlignment="Center"
+                                                                                         Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    </StackPanel>
+
+                                                    <!-- Letras / shuffle-repeat -->
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                        <Border Width="60" CornerRadius="6" Height="14" Background="{DynamicResource SurfaceBrush}"></Border>
+                                                    </StackPanel>
+                                                </StackPanel>
+
+                                                <Rectangle Style="{StaticResource Destaque}"
+                                                           Tag="{Binding IsMouseOver, ElementName=GrupoControlos}" />
+                                            </Grid>
+                                        </Border>
+
+                                        <!-- LISTA -->
+                                        <ItemsControl Grid.Column="1" Margin="5,15">
+                                            <ItemsControl.ItemsSource>
+                                                <x:Array Type="{x:Type sys:Int32}">
+                                                    <sys:Int32>0</sys:Int32>
+                                                    <sys:Int32>1</sys:Int32>
+                                                    <sys:Int32>2</sys:Int32>
+                                                    <sys:Int32>3</sys:Int32>
+                                                    <sys:Int32>4</sys:Int32>
+                                                    <sys:Int32>5</sys:Int32>
+                                                    <sys:Int32>6</sys:Int32>
+                                                </x:Array>
+                                            </ItemsControl.ItemsSource>
+                                            <ItemsControl.Style>
+                                                <Style TargetType="ItemsControl">
+                                                    <Setter Property="ItemTemplate" Value="{StaticResource ListPreviewTemplate}" />
+                                                    <Setter Property="ItemsPanel">
+                                                        <Setter.Value>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel Orientation="Vertical" />
+                                                            </ItemsPanelTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding FormatoLista}" Value="Grid">
+                                                            <Setter Property="ItemTemplate" Value="{StaticResource GridPreviewTemplate}" />
+                                                            <Setter Property="ItemsPanel">
+                                                                <Setter.Value>
+                                                                    <ItemsPanelTemplate>
+                                                                        <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" />
+                                                                    </ItemsPanelTemplate>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding FormatoLista}" Value="Compact">
+                                                            <Setter Property="ItemTemplate" Value="{StaticResource CompactPreviewTemplate}" />
+                                                            <Setter Property="ItemsPanel">
+                                                                <Setter.Value>
+                                                                    <ItemsPanelTemplate>
+                                                                        <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" />
+                                                                    </ItemsPanelTemplate>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ItemsControl.Style>
+                                        </ItemsControl>
+
+                                        <Rectangle Grid.Column="1" Style="{StaticResource Destaque}"
+                                                   Tag="{Binding IsMouseOver, ElementName=GrupoLista}" />
+
+                                        <!-- BARRA HORIZONTAL (modo horizontal) -->
+                                        <Grid Grid.Row="1" Grid.ColumnSpan="2" Height="50"
+                                              Background="{DynamicResource SurfaceBrush}">
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ModoControloHorizontal}" Value="true">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.ColumnSpan="3" Height="1" VerticalAlignment="Top"
+                                                    Background="{DynamicResource BorderBrush2}" />
+
+                                            <!-- esquerda: capa + título/artista -->
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal"
+                                                        VerticalAlignment="Center" Margin="12,0">
+                                                <Border Width="30" Height="30" CornerRadius="4"
+                                                        Background="{DynamicResource SurfaceRaisedBrush}" />
+                                                <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                                                    <Border Height="6" Width="50" CornerRadius="2" HorizontalAlignment="Left"
+                                                            Background="{DynamicResource TextMutedBrush}" Margin="0,0,0,4" />
+                                                    <Border Height="4" Width="34" CornerRadius="2" HorizontalAlignment="Left"
+                                                            Background="{DynamicResource TextMutedBrush}" Opacity="0.6" />
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <!-- centro: controlos + seek -->
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <iconPacks:PackIconPhosphorIcons Kind="RewindFill" Width="14" Margin="4,0"
+                                                                                     Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    <iconPacks:PackIconPhosphorIcons Kind="PlayFill" Width="20" Height="20" Margin="4,0"
+                                                                                     Foreground="{DynamicResource AccentBrush}" />
+                                                    <iconPacks:PackIconPhosphorIcons Kind="FastForward" Width="14" Margin="4,0"
+                                                                                     Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </StackPanel>
+                                                <Border Height="3" Width="90" CornerRadius="2" Margin="0,6,0,0"
+                                                        Background="{DynamicResource TextMutedBrush}" Opacity="0.4" />
+                                            </StackPanel>
+
+                                            <!-- direita: fila + saída de áudio -->
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0">
+                                                <iconPacks:PackIconPhosphorIcons Kind="ListBold" Margin="4,0"
+                                                                                 Foreground="{DynamicResource TextMutedBrush}" />
+                                                <iconPacks:PackIconPhosphorIcons Kind="SpeakerHigh" Margin="4,0"
+                                                                                 Foreground="{DynamicResource TextMutedBrush}" />
+                                            </StackPanel>
+
+                                            <Rectangle Grid.ColumnSpan="3" Style="{StaticResource Destaque}"
+                                                       Tag="{Binding IsMouseOver, ElementName=GrupoControlos}" />
+                                        </Grid>
+                                    </Grid>
                                 </Grid>
-                            </Grid>
-                        </Border>
-                    </Grid>
-                </Border>
-                <Button HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- DIREITA: Lista -->
+                    <StackPanel x:Name="GrupoLista" Grid.Column="2" Width="140"
+                                Background="Transparent" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <TextBlock Text="{DynamicResource Str_Lista}" Style="{StaticResource TituloSecao}"
+                                   FontFamily="{DynamicResource FonteUIMedium}" FontSize="12" />
+                        <TextBlock Text="Como as músicas surgem" FontSize="11"
+                                   Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,8" />
+
+                        <RadioButton x:Name="RadioList" Style="{StaticResource IconFormat}"
+                                     Checked="FormatoSelect_Checked" Height="44" Margin="0,0,0,6"
+                                     HorizontalContentAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconPhosphorIcons Kind="ListBold" VerticalAlignment="Center" />
+                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{DynamicResource Str_Lista}" FontSize="12" />
+                                    <TextBlock Text="Detalhada" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="RadioCompact" Style="{StaticResource IconFormat}"
+                                     Checked="FormatoSelect_Checked" Height="44" Margin="0,0,0,6"
+                                     HorizontalContentAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconPhosphorIcons Kind="List" VerticalAlignment="Center" />
+                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Compact" FontSize="12" />
+                                    <TextBlock Text="Mais linhas" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="RadioGrid" Style="{StaticResource IconFormat}"
+                                     Checked="FormatoSelect_Checked" Height="44"
+                                     HorizontalContentAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconPhosphorIcons Kind="SquaresFourBold" VerticalAlignment="Center" />
+                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{DynamicResource Str_Grade}" FontSize="12" />
+                                    <TextBlock Text="Só capas" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ===== Botão do wallpaper ===== -->
+                <Button Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                         Command="{Binding MostrarBackgroundCommand}"
                         BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="3" Margin="20,0"
                         Style="{StaticResource IconButton}" Width="50" Height="50">

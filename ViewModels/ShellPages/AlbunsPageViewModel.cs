@@ -1,17 +1,21 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Extensions.DependencyInjection;
+using CommunityToolkit.Mvvm.Messaging;
 using KyoneMusic.Models;
 using KyoneMusic.Services;
+using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
+using System.Windows;
 
 namespace KyoneMusic.ViewModels.ShellPages
 {
     public partial class AlbunsPageViewModel : ObservableObject
     {
         [ObservableProperty] private List<GrupoMusicas> _albuns = new();
+
+        public PlayerViewModel PlayerViewModel { get; set; }
 
         private readonly BibliotecaService biblioteca;
 
@@ -27,26 +31,35 @@ namespace KyoneMusic.ViewModels.ShellPages
 
         public ObservableCollection<string> Alfabeto { get; } = new();
 
-        private readonly ShellViewModel _shell;
+        public ShellViewModel Shell { get; set; }
 
         public AlbunsPageViewModel(ShellViewModel shell)
         {
-            _shell = shell;
+            Shell = shell;
             biblioteca = App.ServiceProvider.GetRequiredService<BibliotecaService>();
+            PlayerViewModel = App.ServiceProvider.GetRequiredService<PlayerViewModel>();
 
-            if (_shell.EstaCarregandoMusicas)
-                _shell.PropertyChanged += Shell_PropertyChanged;
+            if (Shell.EstaCarregandoMusicas)
+                Shell.PropertyChanged += Shell_PropertyChanged;
             else
                 _ = CarregarAsync();
+
+            WeakReferenceMessenger.Default.Register<BibliotecaAlteradaMessage>(this, (recipient, message) =>
+            {
+                Application.Current.Dispatcher.BeginInvoke(() =>
+                {
+                    _ = CarregarAsync();
+                });
+            });
         }
 
         private void Shell_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName != nameof(ShellViewModel.EstaCarregandoMusicas) ||
-                _shell.EstaCarregandoMusicas)
+                Shell.EstaCarregandoMusicas)
                 return;
 
-            _shell.PropertyChanged -= Shell_PropertyChanged;
+            Shell.PropertyChanged -= Shell_PropertyChanged;
             _ = CarregarAsync();
         }
 
@@ -143,16 +156,15 @@ namespace KyoneMusic.ViewModels.ShellPages
                 alvo = Albuns.FirstOrDefault(m =>
                     !string.IsNullOrEmpty(m.Nome) && NormalizarPrimeiraLetra(m.Nome) == letraAlvo);
             }
-            GrupoParaScroll = null;
             if (alvo != null) GrupoParaScroll = alvo;
         }
 
         [RelayCommand]
         private void AbrirAlbum(GrupoMusicas grupo)
         {
-            GrupoDetailPageViewModel detalhe = new(_shell, () => new AlbunsPageViewModel(_shell), false);
+            GrupoDetailPageViewModel detalhe = new(Shell, () => new AlbunsPageViewModel(Shell), false);
             detalhe.Carregar(grupo);
-            _shell.CurrentPage = detalhe;
+            Shell.CurrentPage = detalhe;
         }
     }
 }

@@ -1,7 +1,8 @@
 ﻿using System.IO;
 using System.Text.Json;
+using KyoneMusic.Models;
 
-namespace KyoneMusic.Models;
+namespace KyoneMusic.Services;
 
 public class OrigemLetra
 {
@@ -12,9 +13,9 @@ public class OrigemLetra
 public class OrigemLetraStore
 {
     private static string caminhoData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-    private static string caminhoPasta = Path.Combine(caminhoData, "Kitsune");
-    private static string caminhoPastaConfig = Path.Combine(caminhoPasta, "Settings");
-    private readonly string _caminhoJson = Path.Combine(caminhoPastaConfig, "letras.json");
+    private static string caminhoPasta = Path.Combine(caminhoData, "Kyone Music");
+    private static string caminhoPastaConfig = Path.Combine(caminhoPasta, "Music");
+    private readonly string _caminhoJson = Path.Combine(caminhoPastaConfig, "Lyrics.json");
     private readonly object _lock = new();
     private Dictionary<string, OrigemLetra> _dados = new(StringComparer.OrdinalIgnoreCase);
 

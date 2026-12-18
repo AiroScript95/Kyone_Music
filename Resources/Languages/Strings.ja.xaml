@@ -106,6 +106,10 @@
     <system:String x:Key="Str_PastasEmFalta">フォルダー「{0}」が見つかりません</system:String>
     <system:String x:Key="Str_LetraFonte">Lyrics provided by {0}</system:String>
     <system:String x:Key="Str_LetraEditada">編集済み</system:String>
+    <system:String x:Key="Str_Play">再生</system:String>
+    <system:String x:Key="Str_TocarPlaylist">プレイリストを再生</system:String>
+    <system:String x:Key="Str_DuracaoMin">{0}分</system:String>
+    <system:String x:Key="Str_DuracaoHorasMin">{0}時間{1}分</system:String>
 
     <!-- Confirmações -->
     <system:String x:Key="Str_ConfirmarExclusao">これを削除してもよろしいですか？</system:String>
@@ -142,5 +146,17 @@
     <system:String x:Key="Str_LicencasTerceiros">サードパーティライセンス</system:String>
     <system:String x:Key="Str_DireitosReservados">All rights reserved.</system:String>
 
-    <system:String x:Key="Str_">ee</system:String>
+    <!-- ===== アクセシビリティ ===== -->
+    <system:String x:Key="Str_Progresso">再生位置</system:String>
+    <system:String x:Key="Str_RepetirUma">1曲リピート</system:String>
+    <system:String x:Key="Str_Gosto">お気に入りに追加</system:String>
+    <system:String x:Key="Str_RemoverGosto">お気に入りから削除</system:String>
+    <system:String x:Key="Str_Opcoes">オプション</system:String>
+    <system:String x:Key="Str_Limpar">クリア</system:String>
+    <system:String x:Key="Str_Ordenar">並び替え</system:String>
+    <system:String x:Key="Str_Minimizar">最小化</system:String>
+    <system:String x:Key="Str_Maximizar">最大化</system:String>
+    <system:String x:Key="Str_Restaurar">元に戻す</system:String>
+    <system:String x:Key="Str_Pesquisar">検索</system:String>
+    <system:String x:Key="Str_AbrirMiniPlayer">ミニプレーヤーを開く</system:String>
 </ResourceDictionary>

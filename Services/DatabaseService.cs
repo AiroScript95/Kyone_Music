@@ -10,87 +10,93 @@ namespace KyoneMusic.Services
     {
         /* ESTADO */
         private string _database = string.Empty;
+        private const int DiasAteRemover = 30;
 
         public DatabaseService()
         {
             string caminhoData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            string caminhoPasta = Path.Combine(caminhoData, "Kitsune");
+            string caminhoPasta = Path.Combine(caminhoData, "Kyone Music");
             string caminhoPastaConfig = Path.Combine(caminhoPasta, "Settings");
             Directory.CreateDirectory(caminhoPastaConfig);
-            string caminhoDb = Path.Combine(caminhoPastaConfig, "Kitsune.db");
+            string caminhoDb = Path.Combine(caminhoPastaConfig, "KyoneMusic.db");
 
-            var builder = new SqliteConnectionStringBuilder
+            _database = new SqliteConnectionStringBuilder
             {
                 DataSource = caminhoDb,
                 ForeignKeys = true,
                 DefaultTimeout = 5
-            };
-
-            _database = builder.ToString();
+            }.ToString();
+            IniciarDatabase();
         }
 
         public void IniciarDatabase()
         {
             string comandoMusicas = @"
-            CREATE TABLE IF NOT EXISTS Musicas (
-                Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                Caminho TEXT NOT NULL UNIQUE,
-                Titulo TEXT,
-                Artista TEXT,
-                Album TEXT,
-                Genero TEXT,
-                DuracaoSegundos INTEGER,
-                DataModificacao INTEGER NOT NULL,
-                Imagem BLOB,
-                PrimeiraVezAusente TEXT,
-                VezesTocada INTEGER DEFAULT 0,
-                Gosto INTEGER DEFAULT 0,
-                DataGosto TEXT
-            )";
+        CREATE TABLE IF NOT EXISTS Musicas (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            Caminho TEXT NOT NULL UNIQUE,
+            Titulo TEXT,
+            Artista TEXT,
+            Album TEXT,
+            Genero TEXT,
+            DuracaoSegundos INTEGER,
+            DataModificacao INTEGER NOT NULL,
+            Imagem BLOB,
+            PrimeiraVezAusente TEXT,
+            VezesTocada INTEGER DEFAULT 0,
+            Gosto INTEGER DEFAULT 0,
+            DataGosto TEXT
+        )";
 
             string comandoPlaylists = @"
-                CREATE TABLE IF NOT EXISTS Playlists (
-                Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                Nome TEXT NOT NULL,
-                DataCriacao TEXT,
-                Direcao INTEGER DEFAULT 0,
-                Ordem TEXT DEFAULT 'Manual'
-            )";
+        CREATE TABLE IF NOT EXISTS Playlists (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            Nome TEXT NOT NULL,
+            DataCriacao TEXT,
+            Direcao INTEGER DEFAULT 0,
+            Ordem TEXT DEFAULT 'Manual'
+        )";
+
             string comandoPlaylistMusicas = @"
-             CREATE TABLE IF NOT EXISTS PlaylistMusicas (
-                 PlaylistId INTEGER NOT NULL,
-                 MusicaId INTEGER NOT NULL,
-                 DataAdicionado TEXT,
-                 FOREIGN KEY (PlaylistId)
-                     REFERENCES Playlists(Id)
-                     ON DELETE CASCADE,
-                 FOREIGN KEY (MusicaId)
-                     REFERENCES Musicas(Id)
-                     ON DELETE CASCADE,
-                 UNIQUE(PlaylistId, MusicaId)
-             )";
+        CREATE TABLE IF NOT EXISTS PlaylistMusicas (
+            PlaylistId INTEGER NOT NULL,
+            MusicaId INTEGER NOT NULL,
+            DataAdicionado TEXT,
+            FOREIGN KEY (PlaylistId)
+                REFERENCES Playlists(Id)
+                ON DELETE CASCADE,
+            FOREIGN KEY (MusicaId)
+                REFERENCES Musicas(Id)
+                ON DELETE CASCADE,
+            UNIQUE(PlaylistId, MusicaId)
+        )";
 
             string comandoFila = @"
-            CREATE TABLE IF NOT EXISTS Fila (
-                Posicao INTEGER PRIMARY KEY,
-                MusicaId INTEGER NOT NULL,
-                FOREIGN KEY (MusicaId)
-                    REFERENCES Musicas(Id)
-                    ON DELETE CASCADE
-            )";
+        CREATE TABLE IF NOT EXISTS Fila (
+            Posicao INTEGER PRIMARY KEY,
+            MusicaId INTEGER NOT NULL,
+            FOREIGN KEY (MusicaId)
+                REFERENCES Musicas(Id)
+                ON DELETE CASCADE
+        )";
+
+            string comandoIndices = @"
+        CREATE INDEX IF NOT EXISTS IX_Musicas_Gosto
+            ON Musicas(Gosto);
+
+        CREATE INDEX IF NOT EXISTS IX_PlaylistMusicas_PlaylistId
+            ON PlaylistMusicas(PlaylistId);
+
+        CREATE INDEX IF NOT EXISTS IX_PlaylistMusicas_MusicaId
+            ON PlaylistMusicas(MusicaId);";
 
             using (SqliteConnection connection = new(_database)) {
                 connection.Open();
 
-                using (SqliteCommand pragma = connection.CreateCommand()) {
-                    pragma.CommandText = @"
-                    PRAGMA journal_mode = WAL;
-                    PRAGMA foreign_keys = ON;
-                    PRAGMA busy_timeout = 5000;";
-                    pragma.ExecuteNonQuery();
-                }
-
                 using (SqliteCommand cmd = connection.CreateCommand()) {
+                    cmd.CommandText = "PRAGMA journal_mode = WAL;";   // fica gravado no ficheiro
+                    cmd.ExecuteNonQuery();
+
                     cmd.CommandText = comandoMusicas;
                     cmd.ExecuteNonQuery();
 
@@ -105,36 +111,29 @@ namespace KyoneMusic.Services
 
                     MigrarDatabase(connection);
 
-                    using (SqliteCommand indices = connection.CreateCommand()) {
-                        indices.CommandText = @"
-            CREATE INDEX IF NOT EXISTS IX_Musicas_Gosto
-                ON Musicas(Gosto);
-
-            CREATE INDEX IF NOT EXISTS IX_PlaylistMusicas_PlaylistId
-                ON PlaylistMusicas(PlaylistId);
-
-            CREATE INDEX IF NOT EXISTS IX_PlaylistMusicas_MusicaId
-                ON PlaylistMusicas(MusicaId);";
-
-                        indices.ExecuteNonQuery();
-                    }
+                    cmd.CommandText = comandoIndices;
+                    cmd.ExecuteNonQuery();
                 }
             }
+
             GarantirPlaylistFavoritos();
         }
 
+        // 2. MigrarDatabase
         private void MigrarDatabase(SqliteConnection connection)
         {
-            SqliteCommand cmd = connection.CreateCommand();
+            using SqliteCommand cmd = connection.CreateCommand();   // using
 
             cmd.CommandText = "PRAGMA user_version;";
-            int versao = Convert.ToInt32(cmd.ExecuteScalar());
+            int versao = Convert.ToInt32(cmd.ExecuteScalar());   //
 
             if (versao < 1) {
                 cmd.CommandText = "PRAGMA user_version = 1";
                 cmd.ExecuteNonQuery();
             }
         }
+
+        //————————————————[ Utils ]——————————————————————
 
         private static string LerTexto(SqliteDataReader reader, int ordinal, string valorPadrao = "")
         {
@@ -189,6 +188,8 @@ namespace KyoneMusic.Services
 
             return valorPadrao;
         }
+
+        //————————————————[ Leitura e Gestao de Musica ]——————————————————————
 
         public List<string> ListarMusicasDaPlaylist(int playlistId)
         {
@@ -398,7 +399,7 @@ namespace KyoneMusic.Services
                 if (musica.PrimeiraAusencia == null) {
                     idsParaMarcar.Add(musica.Id);
                 }
-                else if (( agora - LerData(musica.PrimeiraAusencia, agora) ).TotalDays >= 180) {
+                else if (( agora - LerData(musica.PrimeiraAusencia, agora) ).TotalDays >= DiasAteRemover) {
                     idsParaRemover.Add(musica.Id);
                 }
             }
@@ -708,7 +709,7 @@ namespace KyoneMusic.Services
             SELECT @nome, @data
             WHERE NOT EXISTS (SELECT 1 FROM Playlists WHERE Nome = @nome)";
                 cmd.Parameters.AddWithValue("@nome", "Favoritos");
-                cmd.Parameters.AddWithValue("@data", DateTime.Now.ToString());
+                cmd.Parameters.AddWithValue("@data", FormatarData(DateTime.Now));
                 cmd.ExecuteNonQuery();
             }
         }
@@ -798,83 +799,6 @@ namespace KyoneMusic.Services
 
                 cmd.ExecuteNonQuery();
             }
-        }
-
-        public void GuardarFila(IEnumerable<string> caminhos)
-        {
-            ArgumentNullException.ThrowIfNull(caminhos);
-
-            List<string> listaCaminhos = caminhos.ToList();
-            if (listaCaminhos.Any(string.IsNullOrWhiteSpace))
-                throw new ArgumentException("A fila contém um caminho de música vazio.", nameof(caminhos));
-
-            using SqliteConnection connection = new(_database);
-            connection.Open();
-
-            using SqliteTransaction transacao = connection.BeginTransaction();
-
-            List<long> idsMusicas = new();
-
-            using (SqliteCommand localizar = connection.CreateCommand()) {
-                localizar.Transaction = transacao;
-                localizar.CommandText = "SELECT Id FROM Musicas WHERE Caminho = @caminho";
-                SqliteParameter pCaminho = localizar.Parameters.Add("@caminho", SqliteType.Text);
-
-                foreach (string caminho in listaCaminhos) {
-                    pCaminho.Value = caminho;
-                    object? resultado = localizar.ExecuteScalar();
-
-                    if (resultado == null || resultado == DBNull.Value) {
-                        throw new InvalidOperationException(
-                            $"A música não está cadastrada no banco e não pode ser salva na fila: {caminho}");
-                    }
-
-                    idsMusicas.Add(Convert.ToInt64(resultado));
-                }
-            }
-
-            using (SqliteCommand apagar = connection.CreateCommand()) {
-                apagar.Transaction = transacao;
-                apagar.CommandText = "DELETE FROM Fila";
-                apagar.ExecuteNonQuery();
-            }
-
-            using (SqliteCommand inserir = connection.CreateCommand()) {
-                inserir.Transaction = transacao;
-                inserir.CommandText = "INSERT INTO Fila (Posicao, MusicaId) VALUES (@posicao, @musicaId)";
-
-                SqliteParameter pPosicao = inserir.Parameters.Add("@posicao", SqliteType.Integer);
-                SqliteParameter pMusicaId = inserir.Parameters.Add("@musicaId", SqliteType.Integer);
-
-                for (int i = 0; i < idsMusicas.Count; i++) {
-                    pPosicao.Value = i;
-                    pMusicaId.Value = idsMusicas[i];
-                    inserir.ExecuteNonQuery();
-                }
-            }
-
-            transacao.Commit();
-        }
-
-        public List<string> CarregarFila()
-        {
-            List<string> caminhos = new();
-            using (SqliteConnection connection = new(_database)) {
-                connection.Open();
-                using (SqliteCommand cmd = connection.CreateCommand()) {
-                    cmd.CommandText = @"
-                SELECT m.Caminho
-                FROM Fila f
-                JOIN Musicas m ON m.Id = f.MusicaId
-                ORDER BY f.Posicao";
-                    using (SqliteDataReader reader = cmd.ExecuteReader()) {
-                        while (reader.Read()) {
-                            caminhos.Add(reader.GetString(0));
-                        }
-                    }
-                }
-            }
-            return caminhos;
         }
     }
 }

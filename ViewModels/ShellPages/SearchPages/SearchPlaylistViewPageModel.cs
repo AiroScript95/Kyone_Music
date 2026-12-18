@@ -59,7 +59,7 @@ namespace KyoneMusic.ViewModels.ShellPages.SearchPages
         }
 
         [RelayCommand]
-        private void AbrirPlaylist(Playlist playlist)
+        public void AbrirPlaylist(Playlist playlist)
         {
             if (playlist == null) return;
             PlaylistDetailPageViewModel detalhe = new(_shell, () => new SearchPlaylistViewPageModel(_shell, _voltarPara, searchString));

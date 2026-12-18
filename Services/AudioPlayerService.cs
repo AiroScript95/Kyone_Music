@@ -3,7 +3,6 @@ using ManagedBass;
 using ManagedBass.Fx;
 using ManagedBass.Mix;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -26,7 +25,9 @@ namespace KyoneMusic.Services
         public event Action? PlaybackStarted;
 
         private const int FadeDurationMs = 250;
-        public bool Terminou { get; private set; }
+        public bool Terminou {
+            get; private set;
+        }
         private int _mixerHandle;
         private int _streamAtual;
         private int _fxEqHandle;
@@ -49,23 +50,27 @@ namespace KyoneMusic.Services
 
             string nativePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Native");
 
-            if (Directory.Exists(nativePath))
+            if (Directory.Exists(nativePath)) {
                 SetDllDirectory(nativePath);
+            }
 
-            if (!Bass.Init())
-                throw new InvalidOperationException($"Não foi possível inicializar o BASS. Erro: {Bass.LastError}");
+            if (!Bass.Init(-1, 48000, DeviceInitFlags.Latency, IntPtr.Zero)) {
+                Debug.WriteLine($"Erro no Bass.Init: {Bass.LastError}");
+            }
 
             _ = BassFx.Version;
 
             _mixerHandle = BassMix.CreateMixerStream(48000, 2, BassFlags.MixerNonStop | BassFlags.Float);
 
-            if (_mixerHandle == 0)
+            if (_mixerHandle == 0) {
                 throw new InvalidOperationException($"Não foi possível criar o mixer. Erro: {Bass.LastError}");
+            }
 
             _presets = CarregarPresets();
 
-            if (_frequenciasBanda.Count < 10)
+            if (_frequenciasBanda.Count < 10) {
                 _frequenciasBanda = _frequenciasPadrao.ToList();
+            }
 
             CriarEqualizador();
 
@@ -96,31 +101,30 @@ namespace KyoneMusic.Services
 
                 var presetsFile = JsonSerializer.Deserialize<EqPresetsFile>(textJson, opcoes);
 
-                if (presetsFile == null)
+                if (presetsFile == null) {
                     return new List<PresetEqualizador>();
+                }
 
                 List<double> frequencias = presetsFile.FrequenciesHz?
                     .Where(f => f > 0 && !double.IsNaN(f) && !double.IsInfinity(f))
                     .Take(10)
                     .ToList() ?? new List<double>();
 
-                _frequenciasBanda = frequencias.Count == 10
-                    ? frequencias
-                    : _frequenciasPadrao.ToList();
+                _frequenciasBanda = frequencias.Count == 10 ? frequencias : _frequenciasPadrao.ToList();
 
                 List<PresetEqualizador> presets = new();
 
                 foreach ((EqPresetJson preset, int indice) in presetsFile.Presets.Select((preset, indice) => (preset, indice))) {
                     List<BandaEq> bandas = new();
 
-                    int quantidade = Math.Min(
-                        _frequenciasBanda.Count,
-                        preset.ValuesDb?.Count ?? 0);
+                    int quantidade = Math.Min(_frequenciasBanda.Count, preset.ValuesDb?.Count ?? 0);
 
                     for (int i = 0; i < quantidade; i++) {
-                        double ganho = preset.ValuesDb is not null && i < preset.ValuesDb.Count ? preset.ValuesDb[i] : 0;
+                        double ganho = preset.ValuesDb![i];
 
-                        if (double.IsNaN(ganho) || double.IsInfinity(ganho)) ganho = 0;
+                        if (double.IsNaN(ganho) || double.IsInfinity(ganho)) {
+                            ganho = 0;
+                        }
 
                         bandas.Add(new BandaEq
                         {
@@ -132,18 +136,12 @@ namespace KyoneMusic.Services
                     presets.Add(new PresetEqualizador
                     {
                         Indice = (uint)indice,
-                        Nome = string.IsNullOrWhiteSpace(preset.Name)
-                            ? $"Preset {indice + 1}"
-                            : preset.Name,
+                        Nome = string.IsNullOrWhiteSpace(preset.Name) ? $"Preset {indice + 1}" : preset.Name,
                         Bandas = bandas
                     });
                 }
 
                 return presets;
-            }
-            catch (JsonException ex) {
-                Debug.WriteLine($"[EQ] Erro ao ler presets: {ex.Message}");
-                return new List<PresetEqualizador>();
             }
             catch (Exception ex) {
                 Debug.WriteLine($"[EQ] Erro ao carregar presets: {ex.Message}");
@@ -153,8 +151,6 @@ namespace KyoneMusic.Services
 
         private void CriarEqualizador()
         {
-            if (_mixerHandle == 0) return;
-
             _fxEqHandle = Bass.ChannelSetFX(_mixerHandle, EffectType.PeakEQ, 0);
 
             if (_fxEqHandle == 0) {
@@ -178,16 +174,18 @@ namespace KyoneMusic.Services
 
         public void DefinirGanhoBanda(uint banda, float valorDb)
         {
-            if (banda >= _bandasEq.Length)
+            if (banda >= _bandasEq.Length) {
                 return;
+            }
 
             valorDb = Math.Clamp(valorDb, -12f, 12f);
 
             _ganhosBase[banda] = valorDb;
             _bandasEq[banda].fGain = valorDb + _preampDb;
 
-            if (_fxEqHandle != 0)
+            if (_fxEqHandle != 0) {
                 Bass.FXSetParameters(_fxEqHandle, _bandasEq[banda]);
+            }
         }
 
         public void DefinirPreamp(float valorDb)
@@ -195,16 +193,20 @@ namespace KyoneMusic.Services
             _preampDb = Math.Clamp(valorDb, -12f, 12f);
 
             for (int i = 0; i < _bandasEq.Length; i++) {
+
                 _bandasEq[i].fGain = _ganhosBase[i] + _preampDb;
 
-                if (_fxEqHandle != 0)
+                if (_fxEqHandle != 0) {
                     Bass.FXSetParameters(_fxEqHandle, _bandasEq[i]);
+                }
             }
         }
 
         public void DefinirEqualizador(int presetIndex)
         {
-            if (presetIndex < 0 || presetIndex >= _presets.Count) return;
+            if (presetIndex < 0 || presetIndex >= _presets.Count) {
+                return;
+            }
 
             var preset = _presets[presetIndex];
 
@@ -215,10 +217,18 @@ namespace KyoneMusic.Services
 
         // ───────────────────────────── Reproducao ─────────────────────────────
 
+        private void LibertarStream(int stream)
+        {
+            BassMix.MixerRemoveChannel(stream);
+            _syncDelegates.TryRemove(stream, out _);
+            Bass.StreamFree(stream);
+        }
+
         public void TocarAudio(string path)
         {
-            if (Volatile.Read(ref _disposed) != 0)
+            if (Volatile.Read(ref _disposed) != 0) {
                 return;
+            }
 
             long meuToken = Interlocked.Increment(ref _playToken);
             _ = TocarAudioAsync(path, meuToken);
@@ -232,8 +242,10 @@ namespace KyoneMusic.Services
             await _trocaSemaphore.WaitAsync().ConfigureAwait(false);
 
             try {
-                if (meuToken != _playToken)
+
+                if (meuToken != _playToken) {
                     return;
+                }
 
                 if (!File.Exists(path)) {
                     Debug.WriteLine($"[BASS] Arquivo não encontrado: {path}");
@@ -256,7 +268,7 @@ namespace KyoneMusic.Services
                 if (!BassMix.MixerAddChannel(_mixerHandle, novoStream, BassFlags.MixerChanBuffer)) {
                     Debug.WriteLine($"[BASS] MixerAddChannel falhou: {Bass.LastError}");
 
-                    Bass.StreamFree(novoStream);
+                    LibertarStream(novoStream);
                     novoStream = 0;
 
                     ErroReproducao?.Invoke();
@@ -273,7 +285,9 @@ namespace KyoneMusic.Services
 
                 SyncProcedure syncDelegate = (int h, int channel, int data, IntPtr user) =>
                 {
-                    if (meuToken != _playToken) return;
+                    if (meuToken != _playToken) {
+                        return;
+                    }
                     Terminou = true;
                     MusicaTerminou?.Invoke();
                 };
@@ -285,10 +299,13 @@ namespace KyoneMusic.Services
 
                 if (!mixerTocando) {
                     Debug.WriteLine($"[BASS] ChannelPlay do mixer falhou: {Bass.LastError}");
-                    BassMix.MixerRemoveChannel(novoStream);
-                    _syncDelegates.TryRemove(novoStream, out _);
-                    Bass.StreamFree(novoStream);
-                    if (_streamAtual == novoStream) _streamAtual = streamAntigo;
+
+                    LibertarStream(novoStream);
+
+                    if (_streamAtual == novoStream) {
+                        _streamAtual = streamAntigo;
+                    }
+
                     ErroReproducao?.Invoke();
                     return;
                 }
@@ -297,32 +314,20 @@ namespace KyoneMusic.Services
 
                 await Task.Delay(FadeDurationMs).ConfigureAwait(false);
 
-                if (_mixerHandle == 0)
+                if (_mixerHandle == 0) {
                     return;
+                }
 
                 if (streamAntigo != 0 && streamAntigo != novoStream) {
-                    BassMix.MixerRemoveChannel(streamAntigo);
-                    _syncDelegates.TryRemove(streamAntigo, out _);
-                    Bass.StreamFree(streamAntigo);
+                    LibertarStream(streamAntigo);
                 }
             }
             catch (Exception ex) {
                 Debug.WriteLine($"[AudioPlayerService] Erro em TocarAudioAsync: {ex}");
 
-                if (novoStream != 0 &&
-                    _streamAtual != novoStream) {
+                if (novoStream != 0 && _streamAtual != novoStream) {
                     try {
-                        BassMix.MixerRemoveChannel(novoStream);
-                    }
-                    catch { }
-
-                    try {
-                        _syncDelegates.TryRemove(novoStream, out _);
-                    }
-                    catch { }
-
-                    try {
-                        Bass.StreamFree(novoStream);
+                        LibertarStream(novoStream);
                     }
                     catch { }
                 }
@@ -337,7 +342,9 @@ namespace KyoneMusic.Services
         public void PausarAudio()
         {
             try {
-                if (_mixerHandle == 0) return;
+                if (_mixerHandle == 0) {
+                    return;
+                }
 
                 Bass.ChannelPause(_mixerHandle);
             }
@@ -349,7 +356,9 @@ namespace KyoneMusic.Services
         public void RetomarAudio()
         {
             try {
-                if (_mixerHandle == 0 || _streamAtual == 0) return;
+                if (_mixerHandle == 0 || _streamAtual == 0) {
+                    return;
+                }
 
                 Bass.ChannelPlay(_mixerHandle, false);
             }
@@ -360,21 +369,21 @@ namespace KyoneMusic.Services
 
         public void PararAudio()
         {
-            if (Volatile.Read(ref _disposed) != 0)
+            if (Volatile.Read(ref _disposed) != 0) {
                 return;
+            }
 
             try {
                 Interlocked.Increment(ref _playToken);
 
                 if (_streamAtual != 0) {
-                    BassMix.MixerRemoveChannel(_streamAtual);
-                    _syncDelegates.TryRemove(_streamAtual, out _);
-                    Bass.StreamFree(_streamAtual);
+                    LibertarStream(_streamAtual);
                     _streamAtual = 0;
                 }
 
-                if (_mixerHandle != 0)
+                if (_mixerHandle != 0) {
                     Bass.ChannelStop(_mixerHandle);
+                }
             }
             catch (Exception ex) {
                 Debug.WriteLine($"[BASS] Erro ao parar: {ex}");
@@ -395,22 +404,31 @@ namespace KyoneMusic.Services
             return _volumeAlvo;
         }
 
+        private long BytesParaMs(long bytes)
+        {
+            double segundos = Bass.ChannelBytes2Seconds(_streamAtual, bytes);
+
+            if (double.IsNaN(segundos) || double.IsInfinity(segundos) || segundos < 0) {
+                return 0;
+            }
+
+            return (long)( segundos * 1000 );
+        }
+
         public long ObterPosicaoAtual()
         {
-            if (_streamAtual == 0) return 0;
+            if (_streamAtual == 0) {
+                return 0;
+            }
 
             try {
                 long bytes = Bass.ChannelGetPosition(_streamAtual);
 
-                if (bytes < 0) return 0;
-
-                double segundos = Bass.ChannelBytes2Seconds(_streamAtual, bytes);
-
-                if (double.IsNaN(segundos) || double.IsInfinity(segundos) || segundos < 0) {
+                if (bytes < 0) {
                     return 0;
                 }
 
-                return (long)( segundos * 1000 );
+                return BytesParaMs(bytes);
             }
             catch {
                 return 0;
@@ -419,20 +437,18 @@ namespace KyoneMusic.Services
 
         public long ObterDuracaoTotal()
         {
-            if (_streamAtual == 0) return 0;
+            if (_streamAtual == 0) {
+                return 0;
+            }
 
             try {
                 long bytes = Bass.ChannelGetLength(_streamAtual);
 
-                if (bytes <= 0) return 0;
-
-                double segundos = Bass.ChannelBytes2Seconds(_streamAtual, bytes);
-
-                if (double.IsNaN(segundos) || double.IsInfinity(segundos) || segundos < 0) {
+                if (bytes <= 0) {
                     return 0;
                 }
 
-                return (long)( segundos * 1000 );
+                return BytesParaMs(bytes);
             }
             catch {
                 return 0;
@@ -441,10 +457,14 @@ namespace KyoneMusic.Services
 
         public void DefinirPosicao(long milissegundos)
         {
-            if (_streamAtual == 0) return;
+            if (_streamAtual == 0) {
+                return;
+            }
 
             try {
-                if (milissegundos < 0) milissegundos = 0;
+                if (milissegundos < 0) {
+                    milissegundos = 0;
+                }
 
                 long duracao = ObterDuracaoTotal();
 
@@ -467,52 +487,69 @@ namespace KyoneMusic.Services
         {
             List<DispositivoAudio> lista = new();
             int i = 1;
+
             while (Bass.GetDeviceInfo(i, out DeviceInfo info)) {
-                Debug.WriteLine($"{i} | {info.Name} | {info.IsDefault} | {info.IsInitialized}");
                 if (info.IsEnabled) {
                     lista.Add(new DispositivoAudio(i, info.Name, info.Driver));
                 }
                 i++;
             }
+
             return lista;
         }
 
         public bool DefinirDispositivo(DispositivoAudio d)
         {
-            if (d.Indice == _dispositivoAtual) return true;
-            if (!Bass.GetDeviceInfo(d.Indice, out DeviceInfo info) || !info.IsEnabled) return false;
+            if (d.Indice == _dispositivoAtual) {
+                return true;
+            }
+
+            if (!Bass.GetDeviceInfo(d.Indice, out DeviceInfo info) || !info.IsEnabled) {
+                return false;
+            }
 
             bool inicializouAgora = false;
+
             if (!info.IsInitialized) {
-                // usa os mesmos parâmetros do teu Init inicial
-                if (!Bass.Init(d.Indice, 48000, DeviceInitFlags.Default, IntPtr.Zero)) return false;
+                if (!Bass.Init(d.Indice, 48000, DeviceInitFlags.Default, IntPtr.Zero)) {
+                    return false;
+                }
                 inicializouAgora = true;
             }
 
             if (!Bass.ChannelSetDevice(_mixerHandle, d.Indice)) {
-                if (inicializouAgora) { Bass.CurrentDevice = d.Indice; Bass.Free(); }
+                if (inicializouAgora) {
+                    Bass.CurrentDevice = d.Indice;
+                    Bass.Free();
+                }
                 Bass.CurrentDevice = _dispositivoAtual;
                 return false;
             }
 
             _dispositivoAtual = d.Indice;
-            Debug.WriteLine($"pos={Bass.ChannelGetPosition(_streamAtual)} erro={Bass.LastError}");
             return true;
         }
 
         public void AplicarDispositivoGuardado(string? nome, string? driver)
         {
-            if (string.IsNullOrEmpty(nome)) return;
+            if (string.IsNullOrEmpty(nome)) {
+                return;
+            }
+
             var d = ListarDispositivos().FirstOrDefault(x => x.Nome == nome && x.Driver == ( driver ?? "" ));
-            if (d != null) DefinirDispositivo(d);
+
+            if (d != null) {
+                DefinirDispositivo(d);
+            }
         }
 
         // ───────────────────────────── Dispose ─────────────────────────────
 
         public void Dispose()
         {
-            if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            if (Interlocked.Exchange(ref _disposed, 1) != 0) {
                 return;
+            }
 
             try {
                 Interlocked.Increment(ref _playToken);
@@ -521,9 +558,7 @@ namespace KyoneMusic.Services
 
                 try {
                     if (_streamAtual != 0) {
-                        BassMix.MixerRemoveChannel(_streamAtual);
-                        _syncDelegates.TryRemove(_streamAtual, out _);
-                        Bass.StreamFree(_streamAtual);
+                        LibertarStream(_streamAtual);
                         _streamAtual = 0;
                     }
 

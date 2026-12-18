@@ -20,7 +20,6 @@ namespace KyoneMusic.ViewModels.ShellPages
         protected ShellViewModel Shell;
         public PlayerViewModel Player { get; set; }
         private readonly BibliotecaService bibliotecaService;
-        private readonly AudioPlayerService audio;
         public string Versao => InfoApp.Versao;
         public string Copyright => InfoApp.Copyright;
         private Configuracao config = new();
@@ -63,35 +62,7 @@ namespace KyoneMusic.ViewModels.ShellPages
             }
         }
 
-        private bool _aCarregar;
-        private DispositivoAudio? _dispositivoSelecionado;
-        public List<DispositivoAudio> DispositivoAudios { get; private set; } = new();
-
-        public DispositivoAudio? DispositivoSelecionado {
-            get => _dispositivoSelecionado;
-            set {
-                if (_dispositivoSelecionado == value) return;
-                var anterior = _dispositivoSelecionado;
-                _dispositivoSelecionado = value;
-                OnPropertyChanged();
-
-                if (_aCarregar || value == null) return;
-
-                if (audio.DefinirDispositivo(value)) {
-                    configuracaoService.AtualizarConfiguracao(config =>
-                    {
-                        config.DispositivoNome = value.Nome;
-                        config.DispositivoDriver = value.Driver;
-                    });
-                }
-                else {
-                    _aCarregar = true;
-                    _dispositivoSelecionado = anterior;
-                    OnPropertyChanged();
-                    _aCarregar = false;
-                }
-            }
-        }
+  
 
         public record IdiomaItem(string Codigo, string Nome);
 
@@ -123,7 +94,6 @@ namespace KyoneMusic.ViewModels.ShellPages
             Shell = shell;
             Player = App.ServiceProvider.GetRequiredService<PlayerViewModel>();
             bibliotecaService = App.ServiceProvider.GetRequiredService<BibliotecaService>();
-            audio = App.ServiceProvider.GetRequiredService<AudioPlayerService>();
             configuracaoService = App.ServiceProvider.GetRequiredService<ConfiguracaoService>();
             config = configuracaoService.CarregarConfiguracao();
             _temaSelecionado = string.IsNullOrEmpty(config.Theme) ? "Asa" : config.Theme;
@@ -135,18 +105,6 @@ namespace KyoneMusic.ViewModels.ShellPages
             }
             ImagemBackground = config.Background;
             TemImage = !string.IsNullOrEmpty(config.Background);
-            _aCarregar = true;
-            CarregarDispositivos();
-        }
-
-        private void CarregarDispositivos()
-        {
-            _aCarregar = true;
-            DispositivoAudios = audio.ListarDispositivos();
-            DispositivoSelecionado =
-                DispositivoAudios.FirstOrDefault(d => d.Nome == config.DispositivoNome && d.Driver == ( config.DispositivoDriver ?? "" ))
-                ?? DispositivoAudios.FirstOrDefault(d => d.Indice == 1);
-            _aCarregar = false;
         }
 
         [RelayCommand]

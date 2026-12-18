@@ -96,7 +96,7 @@ namespace KyoneMusic.ViewModels.ShellPages
 
             var playlistsEncontradas = new PlaylistsPageViewModel(_shell).Playlists.Where(p => p.Playlist.Id != Playlist.IdComLetra && ( p.Playlist.Name?.Contains(termo, StringComparison.OrdinalIgnoreCase) ?? false )).ToList();
 
-            verTodasMusicas = musicasEncontradas.Count > maxResultado;
+            verTodasMusicas = musicasEncontradas.Count > maxResultado - 2;
             verTodosAlbuns = albunsEncontrados.Count > maxResultado;
             verTodosArtistas = artistasEncontrados.Count > maxResultado;
             verTodosPlaylist = playlistsEncontradas.Count > maxResultado;
@@ -129,7 +129,7 @@ namespace KyoneMusic.ViewModels.ShellPages
         }
 
         [RelayCommand]
-        private void AbrirPlaylist(Playlist playlist)
+        public void AbrirPlaylist(Playlist playlist)
         {
             if (playlist == null) return;
             PlaylistDetailPageViewModel detalhe = new(_shell, () => new SearchResultPageViewModel(_shell, searchString));
@@ -155,6 +155,13 @@ namespace KyoneMusic.ViewModels.ShellPages
         private void VerMaisArtistas()
         {
             SearchArtistaPageViewModel detalhe = new(_shell, () => new SearchResultPageViewModel(_shell, searchString), searchString);
+            _shell.CurrentPage = detalhe;
+        }
+
+        [RelayCommand]
+        private void VerMaisPlaylist()
+        {
+            SearchPlaylistViewPageModel detalhe = new(_shell, () => new SearchResultPageViewModel(_shell, searchString), searchString);
             _shell.CurrentPage = detalhe;
         }
 

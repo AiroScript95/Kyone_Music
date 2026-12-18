@@ -1,8 +1,10 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using KyoneMusic.Helpers;
 using KyoneMusic.Models;
 using KyoneMusic.Services;
 using KyoneMusic.ViewModels;
 using KyoneMusic.ViewModels.ShellPages;
+using Microsoft.Extensions.DependencyInjection;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
@@ -12,7 +14,6 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using IOPath = System.IO.Path;
-using System.ComponentModel;
 
 namespace KyoneMusic.Views
 {
@@ -31,6 +32,8 @@ namespace KyoneMusic.Views
         private DateTime _ultimoTickScroll;
         private DateTime _ultimaAtualizacaoAlvoScroll = DateTime.MinValue;
         private static readonly TimeSpan IntervaloAtualizacaoAlvoScroll = TimeSpan.FromMilliseconds(33);
+        private Window? _janelaPrincipal;
+        private bool _titleBarAplicada;
 
         public ShellView()
         {
@@ -47,8 +50,29 @@ namespace KyoneMusic.Views
 
         private void ShellView_Loaded(object sender, RoutedEventArgs e)
         {
+            Focus();
             player.PropertyChanged += Player_PropertyChanged;
             ItemsLetras.ItemContainerGenerator.StatusChanged += ItemsLetras_StatusChanged;
+
+            _janelaPrincipal = Window.GetWindow(this);
+            if (_janelaPrincipal == null) return;
+
+            _janelaPrincipal.StateChanged += JanelaPrincipal_StateChanged;
+            _janelaPrincipal.Deactivated += JanelaPrincipal_Deactivated;
+            _janelaPrincipal.PreviewKeyDown += Janela_PreviewKeyDown;
+
+            if (!_titleBarAplicada) {
+                CustomTitleBar.Apply(_janelaPrincipal, MinimizeButton, MaximizeButton, CloseButton);
+                _titleBarAplicada = true;
+            }
+
+            AtualizarIconeMaximizar();
+        }
+
+        private void JanelaPrincipal_Deactivated(object? sender, EventArgs e)
+        {
+            //if (DataContext is ShellViewModel vm)
+            //    vm.PesquisaAberta = false;
         }
 
         private void ShellView_Unloaded(object sender, RoutedEventArgs e)
@@ -58,6 +82,24 @@ namespace KyoneMusic.Views
 
             player.PropertyChanged -= Player_PropertyChanged;
             ItemsLetras.ItemContainerGenerator.StatusChanged -= ItemsLetras_StatusChanged;
+
+            if (_janelaPrincipal != null) {
+                _janelaPrincipal.Deactivated -= JanelaPrincipal_Deactivated;
+                _janelaPrincipal.StateChanged -= JanelaPrincipal_StateChanged;
+                _janelaPrincipal.PreviewKeyDown -= Janela_PreviewKeyDown;
+            }
+        }
+
+        private void JanelaPrincipal_StateChanged(object? sender, EventArgs e)
+        {
+            AtualizarIconeMaximizar();
+        }
+
+        private void AtualizarIconeMaximizar()
+        {
+            MaximizeButton.Content = _janelaPrincipal?.WindowState == WindowState.Maximized
+                ? "\uE923"
+                : "\uE922";
         }
 
         private void Player_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -384,6 +426,90 @@ namespace KyoneMusic.Views
             }
             catch (Exception ex) {
                 Debug.WriteLine($"ERRO ao abrir link da letra: {ex.Message}");
+            }
+        }
+
+        private void TresPontos_Click(object sender, RoutedEventArgs e)
+        {
+            var botao = (Button)sender;
+            botao.ContextMenu.PlacementTarget = botao;
+            botao.ContextMenu.Placement = PlacementMode.Bottom;
+            botao.ContextMenu.IsOpen = true;
+        }
+
+        private void AbrirPesquisa()
+        {
+            if (DataContext is not ShellViewModel vm) return;
+            vm.PesquisaAberta = true;
+
+            // o overlay estava Collapsed: só depois do layout é que a TextBox aceita foco
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
+            {
+                PesquisaBox.Focus();
+                Keyboard.Focus(PesquisaBox);
+                PesquisaBox.SelectAll();
+            });
+        }
+
+        private void Pesquisa_Click(object sender, RoutedEventArgs e) => AbrirPesquisa();
+
+        private void PesquisaFundo_Click(object sender, MouseButtonEventArgs e)
+        {
+            ( DataContext as ShellViewModel )?.FecharPesquisa();
+            e.Handled = true;
+        }
+
+        private void PesquisaBox_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (DataContext is not ShellViewModel vm) return;
+
+            if (e.Key == Key.Escape) {
+                vm.FecharPesquisa();
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Enter && !string.IsNullOrWhiteSpace(vm.TextoPesquisa)) {
+                vm.ResultadosEncontradosCommand.Execute(null); // ajusta ao nome real do teu comando
+                e.Handled = true;
+            }
+        }
+
+        private void Janela_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control) {
+                AbrirPesquisa();
+                e.Handled = true;
+            }
+        }
+
+        private void Minimize_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(_janelaPrincipal);
+
+        private void Maximize_Click(object sender, RoutedEventArgs e)
+        {
+            if (_janelaPrincipal == null) return;
+
+            if (_janelaPrincipal.WindowState == WindowState.Maximized)
+                SystemCommands.RestoreWindow(_janelaPrincipal);
+            else
+                SystemCommands.MaximizeWindow(_janelaPrincipal);
+        }
+
+        private void Close_Click(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(_janelaPrincipal);
+
+        private void ContextMenu_Opening(object sender, ContextMenuEventArgs e)
+        {
+            try {
+                var playerViewModel = App.ServiceProvider.GetRequiredService<PlayerViewModel>();
+
+                if (sender is FrameworkElement { DataContext: Music musica }
+                    && musica.Caminho == playerViewModel.MusicaAtual?.Caminho) {
+                    e.Handled = true;
+                    return;
+                }
+
+                playerViewModel.CarregarPlaylistsDisponiveis();
+            }
+            catch (Exception ex) {
+                MessageBox.Show(ex.Message);
             }
         }
     }

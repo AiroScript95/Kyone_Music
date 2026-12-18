@@ -12,6 +12,8 @@ namespace KyoneMusic.ViewModels.ShellPages
     public partial class ConfigThemePageViewModel : INotifyPropertyChanged
     {
         protected ShellViewModel _shell;
+        private PlayerViewModel playerViewModel;
+        private Configuracao config;
         private readonly Func<object> _voltarPara;
         private bool _temImage;
 
@@ -46,12 +48,11 @@ namespace KyoneMusic.ViewModels.ShellPages
             }
         }
 
-        public bool _mostrarImage = false;
 
         public bool MostrarImage {
-            get => _mostrarImage;
+            get => _shell.MostrarImage;
             set {
-                _mostrarImage = value;
+                _shell.MostrarImage = value;
                 OnPropertyChanged();
             }
         }
@@ -73,12 +74,24 @@ namespace KyoneMusic.ViewModels.ShellPages
             }
         }
 
+        public bool ModoControloHorizontal {
+            get => _shell.ModoControleHorizontal;
+            set {
+                _shell.ModoControleHorizontal = value;
+                OnPropertyChanged();
+            }
+        }
+
+
+
         public ConfigThemePageViewModel(ShellViewModel shell, Func<object> voltarPara)
         {
             _shell = shell;
             configuracaoService = App.ServiceProvider.GetRequiredService<ConfiguracaoService>();
-            Configuracao config = configuracaoService.CarregarConfiguracao();
+            playerViewModel = App.ServiceProvider.GetRequiredService<PlayerViewModel>();
+            config = configuracaoService.CarregarConfiguracao();
             _temaSelecionado = string.IsNullOrEmpty(config.Theme) ? "Asa" : config.Theme;
+
             ImagemBackground = config.Background;
             MostrarImage = config.MostarImage;
             TemImage = !string.IsNullOrEmpty(config.Background);
@@ -87,20 +100,33 @@ namespace KyoneMusic.ViewModels.ShellPages
 
         public void MudarBorder(string SelectBorder)
         {
-            Configuracao config = configuracaoService.CarregarConfiguracao();
             _shell.Border = SelectBorder;
             config.BorderColor = _shell.Border;
             OnPropertyChanged(nameof(Border));
-            configuracaoService.GuardarConfiguracao(config);
+            configuracaoService.AtualizarConfiguracao(c => c.BorderColor = SelectBorder);
         }
 
         public void MudarFormato(string formato)
         {
-            Configuracao config = configuracaoService.CarregarConfiguracao();
             _shell.FormatoLista = formato;
             config.FormatoLista = formato;
-            configuracaoService.GuardarConfiguracao(config);
-            OnPropertyChanged(nameof(FormatoLista));
+            configuracaoService.AtualizarConfiguracao(c => c.FormatoLista = formato); OnPropertyChanged(nameof(FormatoLista));
+        }
+
+        public void MudarControle(string controle)
+        {
+            _shell.ModoControleHorizontal = controle == "Horizontal";
+            if (_shell.ModoControleHorizontal) {
+                _shell.OcultarControles = true;
+            }
+            else {
+                _shell.OcultarControles = false;
+            }
+                OnPropertyChanged(nameof(ModoControloHorizontal));
+            configuracaoService.AtualizarConfiguracao(config =>
+            {
+               config.ModoControle = controle;
+            });
         }
 
         [RelayCommand]
@@ -114,9 +140,9 @@ namespace KyoneMusic.ViewModels.ShellPages
             if (resultado == true) {
                 string caminho = dialog.FileName;
                 configuracaoService.GuardarBackground(caminho);
-                Configuracao configuracao = configuracaoService.CarregarConfiguracao();
-                _shell.CaminhoBackground = configuracao.Background;
-                ImagemBackground = configuracao.Background;
+                config = configuracaoService.CarregarConfiguracao();
+                _shell.CaminhoBackground = config.Background;
+                ImagemBackground = config.Background;
                 TemImage = true;
             }
         }
@@ -127,19 +153,19 @@ namespace KyoneMusic.ViewModels.ShellPages
             configuracaoService.RemoverBackground();
             _shell.CaminhoBackground = string.Empty;
             ImagemBackground = string.Empty;
-            TemImage = false;
+            TemImage = false; 
+            config = configuracaoService.CarregarConfiguracao();
         }
 
         [RelayCommand]
         private void MostrarBackground()
         {
-            Configuracao configuracao = configuracaoService.CarregarConfiguracao();
-            if (string.IsNullOrEmpty(configuracao.Background)) return;
-            configuracao.MostarImage = !MostrarImage;
-            _shell.MostrarImage = !MostrarImage;
-            MostrarImage = !MostrarImage;
-            configuracaoService.GuardarConfiguracao(configuracao);
+            if (!TemImage) return;
+            bool novo = !MostrarImage;
+            MostrarImage = novo;
+            configuracaoService.AtualizarConfiguracao(c => c.MostarImage = novo);
         }
+
 
         [RelayCommand]
         private void Voltar() => _shell.CurrentPage = _voltarPara();

@@ -86,15 +86,15 @@
                                 Width="60"
                                 Height="60"
                                 CornerRadius="4"
-                                Background="{DynamicResource SurfaceRaisedBrush}"
+                                Background="{DynamicResource SurfaceBrush}"
                                 Style="{StaticResource BorderClip}"
                                 ClipToBounds="True">
                             <Grid ClipToBounds="True">
-                                <Image Source="{Binding Image, Converter={StaticResource BytesParaImagemConverter},ConverterParameter=120}"
+                                <Image Source="{Binding Image, Converter={StaticResource BytesParaImagemConverter},ConverterParameter=140}"
                                        Stretch="UniformToFill"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center" />
-                                <iconPacks:PackIconPhosphorIcons Kind="MusicNotes"
+                                <iconPacks:PackIconPhosphorIcons Kind="MusicNoteFill"
                                                                  Width="18"
                                                                  Height="18"
                                                                  Foreground="{DynamicResource TextMutedBrush}"
@@ -105,16 +105,14 @@
                         </Border>
 
                         <StackPanel Grid.Column="2"
-                                    VerticalAlignment="Top"
-                                    HorizontalAlignment="left"
-                                    Margin="16,0"
-                                    Background="Transparent">
+                                    VerticalAlignment="Center"
+                                    Margin="16,0,0,0">
                             <TextBlock Text="{Binding Titulo}"
-                                       FontWeight="SemiBold"
-                                       TextAlignment="Left" Margin="0"
-                                       Width="Auto" HorizontalAlignment="Left"
+                                       FontWeight="SemiBold" Margin="0"
                                        FontFamily="{DynamicResource FonteUISemiBold}"
-                                       FontSize="16" MaxWidth="300" TextWrapping="NoWrap"
+                                       FontSize="16"
+                                       HorizontalAlignment="Left"
+                                       TextWrapping="NoWrap"
                                        TextTrimming="CharacterEllipsis">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
@@ -137,12 +135,13 @@
                                 </TextBlock.Style>
                             </TextBlock>
                             <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Left"
                                         Margin="0,4">
                                 <TextBlock Text="{Binding Artista}"
                                            FontWeight="Medium"
                                            FontFamily="{DynamicResource FonteUIMedium}"
                                            FontSize="12"
-                                           MaxWidth="160"
+                                           MaxWidth="120"
                                            VerticalAlignment="Center"
                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                            TextTrimming="CharacterEllipsis" />
@@ -153,7 +152,7 @@
                                            FontWeight="Medium"
                                            FontFamily="{DynamicResource FonteUIMedium}"
                                            FontSize="12"
-                                           MaxWidth="160"
+                                           MaxWidth="120"
                                            VerticalAlignment="Center"
                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                            TextTrimming="CharacterEllipsis" />
@@ -180,7 +179,7 @@
                         <StackPanel Grid.Column="3"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Margin="30,0">
+                                    Margin="0,0,10,0">
                             <StackPanel.Style>
                                 <Style TargetType="StackPanel">
                                     <Setter Property="Visibility"
@@ -318,15 +317,16 @@
 
                         <StackPanel Grid.Column="1"
                                     VerticalAlignment="Center"
-                                    HorizontalAlignment="left"
+                                    HorizontalAlignment="Stretch"
                                     Margin="16,0"
+                                    MinWidth="180"
                                     Background="Transparent">
                             <TextBlock Text="{Binding Titulo}"
                                        FontWeight="SemiBold"
                                        TextAlignment="Left" Margin="0"
-                                       Width="Auto" HorizontalAlignment="Left"
+
                                        FontFamily="{DynamicResource FonteUISemiBold}"
-                                       FontSize="16" MaxWidth="300" TextWrapping="NoWrap"
+                                       FontSize="16" TextWrapping="NoWrap"
                                        TextTrimming="CharacterEllipsis">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
@@ -392,7 +392,7 @@
                         <StackPanel Grid.Column="2"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Margin="30,0">
+                                    Margin="0,0">
                             <StackPanel.Style>
                                 <Style TargetType="StackPanel">
                                     <Setter Property="Visibility"
@@ -470,7 +470,7 @@
         <DataTemplate x:Key="GridMusicaTemplate">
             <Border CornerRadius="8" Style="{StaticResource BorderClip}"
                     MouseLeftButtonUp="Music_MouseLeftButtonUp"
-                    ContextMenuOpening="ContextMenu_Opening"
+                    ContextMenuOpening="ContextMenu_Opening"  Background="Transparent"
                     ContextMenu="{StaticResource MusicaContextMenu}"
                     Tag="{Binding DataContext.PlayerViewModel, RelativeSource={RelativeSource AncestorType=UserControl}}">
                 <Grid>
@@ -496,8 +496,8 @@
                         </Grid.Style>
                     </Grid>
                     <StackPanel Margin="8">
-                        <Border CornerRadius="8" MaxWidth="130" MaxHeight="130"
-                                Background="{DynamicResource SurfaceRaisedBrush}"
+                        <Border CornerRadius="8" Width="130" Height="130"
+                                Background="{DynamicResource SurfaceBrush}"
                                 Style="{StaticResource BorderClip}"
                                 ClipToBounds="True">
                             <Grid ClipToBounds="True">
@@ -573,45 +573,41 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid Style="{StaticResource TransicaoEntrada}"
-          ClipToBounds="True">
+    <Grid ClipToBounds="True">
         <!-- Conteudo -->
         <Grid Background="Transparent">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="100*" />
             </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="100*" />
+                <RowDefinition Height="auto" />
+            </Grid.RowDefinitions>
 
             <!-- ===== PAINEL LATERAL: capa + controlos ===== -->
-            <Grid Grid.Column="0" ClipToBounds="True">
+            <Grid Grid.Column="0" Grid.Row="0" ClipToBounds="True">
                 <Grid.Style>
                     <Style TargetType="Grid">
                         <Setter Property="Width" Value="0" />
                         <Setter Property="Margin" Value="0" />
+                        <Setter Property="Visibility" Value="Visible"/>
                         <Style.Triggers>
 
-                            <DataTrigger Binding="{Binding PlayerViewModel.MusicaAtual, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}" Value="Visible">
-                                <Setter Property="Margin" Value="0,0,16,0" />
-                                <DataTrigger.EnterActions>
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="Width"
-                                                             To="400"
-                                                             Duration="0:0:0.05">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <QuadraticEase EasingMode="EaseOut" />
-                                                </DoubleAnimation.EasingFunction>
-                                            </DoubleAnimation>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </DataTrigger.EnterActions>
+                            <DataTrigger Binding="{Binding Shell.ModoControleHorizontal}" Value="true">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
 
+                            <DataTrigger Binding="{Binding PlayerViewModel.MusicaAtual, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}" Value="Visible">
+                                <Setter Property="Width" Value="400" />
+                                <Setter Property="Margin" Value="0,0,16,0" />
                                 <DataTrigger.ExitActions>
                                     <BeginStoryboard>
                                         <Storyboard>
                                             <DoubleAnimation Storyboard.TargetProperty="Width"
-                                                             To="0"
-                                                             Duration="0:0:0.05">
+                                                             From="400" To="0"
+                                                             Duration="0:0:0.25"
+                                                             FillBehavior="Stop">
                                                 <DoubleAnimation.EasingFunction>
                                                     <QuadraticEase EasingMode="EaseIn" />
                                                 </DoubleAnimation.EasingFunction>
@@ -623,11 +619,11 @@
                         </Style.Triggers>
                     </Style>
                 </Grid.Style>
-                <controls:PlayerControl />
+                <controls:PlayerVerticalControl />
             </Grid>
 
             <!-- ===== LISTA À DIREITA ===== -->
-            <Grid Grid.Column="1">
+            <Grid Grid.Column="1" Grid.Row="0" Style="{StaticResource TransicaoEntrada}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="65" />
                     <RowDefinition Height="*" />
@@ -677,7 +673,7 @@
                              x:Name="ListScroll"
                              ClipToBounds="True"
                              ItemsSource="{Binding Musicas}"
-                             Padding="16,0,8,8"
+                             Padding="16,0,8,16"
                              ItemContainerStyle="{StaticResource HoverListBoxItemStyle}"
                              AlternationCount="{Binding Musicas.Count}"
                              VirtualizingPanel.IsVirtualizing="True"
@@ -703,13 +699,13 @@
                                 <Setter Property="ItemsPanel">
                                     <Setter.Value>
                                         <ItemsPanelTemplate>
-                                            <VirtualizingStackPanel Orientation="Vertical" />
+                                            <vwp:VirtualizingWrapPanel ItemSize="400,86" StretchItems="True" />
                                         </ItemsPanelTemplate>
                                     </Setter.Value>
                                 </Setter>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding FormatoLista}" Value="Grid">
-                                        <Setter Property="VirtualizingPanel.ScrollUnit" Value="Item" />
+                                        <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
                                         <Setter Property="ItemTemplate" Value="{StaticResource GridMusicaTemplate}" />
                                         <Setter Property="ItemsPanel">
                                             <Setter.Value>
@@ -725,7 +721,7 @@
                                         <Setter Property="ItemsPanel">
                                             <Setter.Value>
                                                 <ItemsPanelTemplate>
-                                                    <vwp:VirtualizingWrapPanel ItemSize="300,92" StretchItems="True" />
+                                                    <vwp:VirtualizingWrapPanel ItemSize="320,86" StretchItems="True" />
                                                 </ItemsPanelTemplate>
                                             </Setter.Value>
                                         </Setter>
@@ -806,15 +802,15 @@
                         </Grid>
                     </Border>
                 </Grid>
-                <Border Grid.Row="2" Height="0"
+                <Border Grid.Row="2"
                         BorderThickness="0,1,0,0"
                         BorderBrush="{DynamicResource BorderBrush2}">
                     <Border.Style>
                         <Style TargetType="Border">
                             <Setter Property="Height" Value="0" />
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding EstaCarregandoMusicas, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                             Value="Visible">
+                                <DataTrigger Binding="{Binding Shell.EstaCarregandoMusicas}"
+                                             Value="true">
                                     <DataTrigger.EnterActions>
                                         <BeginStoryboard>
                                             <Storyboard>
@@ -858,12 +854,46 @@
                     </StackPanel>
                 </Border>
             </Grid>
+
+            <Grid Grid.Column="1" Grid.Row="1" ClipToBounds="True">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Height" Value="0" />
+                        <Setter Property="Margin" Value="0" />
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Shell.ModoControleHorizontal}" Value="true">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+
+                            <DataTrigger Binding="{Binding PlayerViewModel.MusicaAtual, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}" Value="Visible">
+                                <Setter Property="Height" Value="100" />
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Height"
+                                                             From="100" To="0"
+                                                             Duration="0:0:0.25"
+                                                             FillBehavior="Stop">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <QuadraticEase EasingMode="EaseIn" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <controls:PlayerHorizontalControl />
+            </Grid>
         </Grid>
         <!--Painel Ordenação-->
         <Grid Background="Transparent" Visibility="{Binding MostrarOrdenacao,Converter={StaticResource BooleanToVisibilityConverter}}">
             <Grid Background="Transparent">
                 <i:Interaction.Triggers>
-                    <i:EventTrigger EventName="MouseLeftButtonDown">
+                    <i:EventTrigger EventName="MouseLeftButtonUp">
                         <i:InvokeCommandAction Command="{Binding FecharPainelOrdenacaoCommand}" />
                     </i:EventTrigger>
                 </i:Interaction.Triggers>
@@ -904,8 +934,8 @@
                 <Grid.RenderTransform>
                     <ScaleTransform ScaleX="0.95" ScaleY="0.95" />
                 </Grid.RenderTransform>
-                <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8"
-                        Width="260" Padding="0" Style="{StaticResource BorderClip}"
+                <Border Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="8"
+                        Width="260" Padding="4" Style="{StaticResource BorderClip}"
                         BorderThickness="1" BorderBrush="{DynamicResource BorderBrush2}">
                     <Grid>
                         <Grid.Resources>
@@ -981,7 +1011,7 @@
                                     </StackPanel>
                                 </RadioButton>
                             </StackPanel>
-                            <Border Background="{DynamicResource BorderBrush2}" Width="Auto" Height="2" CornerRadius="2" Opacity="0.2" />
+                            <Border Background="{DynamicResource DividerBrush}" Width="Auto" Height="2" CornerRadius="2" Opacity="1" Margin="0,2" />
                             <StackPanel>
                                 <RadioButton Checked="Ordenacao_Changed"
                                              GroupName="Direcao"

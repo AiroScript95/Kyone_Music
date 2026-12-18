@@ -17,8 +17,9 @@
         public string OrdemMusicList { get; set; } = "Alfabetica";
         public string FormatoLista { get; set; } = "List";
         public string ModoRepeticao { get; set; } = "Nenhum";
+        public bool Aleatorio { get; set; }
         public string Background { get; set; } = string.Empty;
-        public string BorderColor { get; set; } = "Color2";
+        public string BorderColor { get; set; } = "Normal";
         public double JanelaLargura { get; set; }
         public double JanelaAltura { get; set; }
         public double JanelaX { get; set; }
@@ -34,5 +35,6 @@
         public bool MostarImage { get; set; } = false;
         public string DispositivoNome { get; set; } = string.Empty;
         public string DispositivoDriver { get; set; } = string.Empty;
+        public string ModoControle { get; set; } = "Vertical";
     }
 }

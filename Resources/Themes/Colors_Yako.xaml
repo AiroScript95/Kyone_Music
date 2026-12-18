@@ -2,45 +2,45 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- ===== SUPERFÍCIES (fundos) ===== -->
-    <Color x:Key="Surface">#FBE4D8</Color>
-    <Color x:Key="SurfaceAlt">#DFB6B2</Color>
-    <Color x:Key="SurfaceRaised">#FFF3EC</Color>
-    <Color x:Key="SurfaceOverlay">#E6FBE4D8</Color>
+    <Color x:Key="Surface">#F1ECF7</Color>
+    <Color x:Key="SurfaceAlt">#E0D6EE</Color>
+    <Color x:Key="SurfaceRaised">#F8F4FC</Color>
+    <Color x:Key="SurfaceOverlay">#E6F1ECF7</Color>
 
     <!-- ===== TEXTO ===== -->
-    <Color x:Key="TextPrimary">#190019</Color>
-    <Color x:Key="TextSecondary">#522B5B</Color>
-    <Color x:Key="TextMuted">#854F6C</Color>
-    <Color x:Key="TextDisabled">#B28A98</Color>
-    <Color x:Key="TextOnAccent">#FFF4EC</Color>
+    <Color x:Key="TextPrimary">#1D1329</Color>
+    <Color x:Key="TextSecondary">#4F4366</Color>
+    <Color x:Key="TextMuted">#7B6E92</Color>
+    <Color x:Key="TextDisabled">#BBB0CC</Color>
+    <Color x:Key="TextOnAccent">#FFF4F4</Color>
 
     <!-- ===== ACCENT PRIMÁRIO (Kitsunebi) ===== -->
-    <Color x:Key="Accent">#C24D16</Color>
-    <Color x:Key="AccentLight">#DB6A2E</Color>
-    <Color x:Key="AccentDark">#96390F</Color>
-    <Color x:Key="AccentSoft">#F6CDB6</Color>
-    <Color x:Key="AccentTertiary">#3A8A86</Color>
+    <Color x:Key="Accent">#C42E3C</Color>
+    <Color x:Key="AccentLight">#E8505C</Color>
+    <Color x:Key="AccentDark">#99242E</Color>
+    <Color x:Key="AccentSoft">#F5DCE2</Color>
+    <Color x:Key="AccentTertiary">#4FA9A5</Color>
 
-    <!-- ===== ACCENT SECUNDÁRIO (Kijiyabu) ===== -->
-    <Color x:Key="AccentAlt">#522B5B</Color>
-    <Color x:Key="AccentAltLight">#6E4478</Color>
+    <!-- ===== ACCENT SECUNDÁRIO (roxo do Nogitsune) ===== -->
+    <Color x:Key="AccentAlt">#7B62B0</Color>
+    <Color x:Key="AccentAltLight">#967DCB</Color>
 
     <!-- ===== BOTÕES ===== -->
-    <Color x:Key="ButtonSurface">#D4A9A8</Color>
-    <Color x:Key="ButtonSurfaceHover">#C8999A</Color>
-    <Color x:Key="ButtonSurfacePressed">#BB8A8D</Color>
-    <Color x:Key="ButtonIcon">#522B5B</Color>
-    <Color x:Key="ButtonIconHover">#7A2E0A</Color>
+    <Color x:Key="ButtonSurface">#E4DAF1</Color>
+    <Color x:Key="ButtonSurfaceHover">#D9CCEB</Color>
+    <Color x:Key="ButtonSurfacePressed">#CDBDE3</Color>
+    <Color x:Key="ButtonIcon">#4F4366</Color>
+    <Color x:Key="ButtonIconHover">#C42E3C</Color>
 
     <!-- ===== LISTA ===== -->
-    <Color x:Key="ListHover">#14190019</Color> <!-- TextPrimary a 8% -->
-    <Color x:Key="ListSelected">#F6CDB6</Color>
-    <Color x:Key="ListSelectedBorder">#C24D16</Color>
+    <Color x:Key="ListHover">#141D1329</Color> <!-- TextPrimary a 8% -->
+    <Color x:Key="ListSelected">#6BF5DCE2</Color>
+    <Color x:Key="ListSelectedBorder">#C42E3C</Color>
 
     <!-- ===== BORDAS ===== -->
-    <Color x:Key="Border">#E6C3BB</Color>
-    <Color x:Key="BorderStrong">#D0A5A6</Color>
-    <Color x:Key="Divider">#EFD0C7</Color>
+    <Color x:Key="Border">#DDD3EA</Color>
+    <Color x:Key="BorderStrong">#C3B5DA</Color>
+    <Color x:Key="Divider">#E9E1F2</Color>
 
     <!-- ===== ESTADOS FUNCIONAIS ===== -->
     <Color x:Key="Success">#4F8A66</Color>
@@ -50,16 +50,16 @@
     <Color x:Key="SuccessText">#315640</Color>
     <Color x:Key="WarningText">#674718</Color>
     <Color x:Key="ErrorText">#8B2C39</Color>
-    <Color x:Key="TextOnSuccess">#190019</Color>
-    <Color x:Key="TextOnWarning">#190019</Color>
+    <Color x:Key="TextOnSuccess">#1D1329</Color>
+    <Color x:Key="TextOnWarning">#1D1329</Color>
     <Color x:Key="TextOnError">#FFFFFF</Color>
 
     <!-- ===== PLAYER ===== -->
-    <Color x:Key="ProgressFill">#C24D16</Color>
-    <Color x:Key="ProgressTrack">#F0D6CF</Color>
+    <Color x:Key="ProgressFill">#C42E3C</Color>
+    <Color x:Key="ProgressTrack">#DDD3EA</Color>
 
     <!-- ===== SOMBRA ===== -->
-    <Color x:Key="Shadow">#33190019</Color>
+    <Color x:Key="Shadow">#301D1329</Color>
     <!-- ===== BRUSHES ===== -->
     <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource Surface}" />
     <SolidColorBrush x:Key="SurfaceAltBrush" Color="{StaticResource SurfaceAlt}" />
@@ -89,7 +89,7 @@
     <SolidColorBrush x:Key="ProgressFillBrush" Color="{StaticResource ProgressFill}" />
     <SolidColorBrush x:Key="ProgressTrackBrush" Color="{StaticResource ProgressTrack}" />
     <SolidColorBrush x:Key="ListHoverBrush" Color="{StaticResource ListHover}" />
-    <SolidColorBrush x:Key="ListSelectedBrush" Color="{StaticResource ListHover}" />
+    <SolidColorBrush x:Key="ListSelectedBrush" Color="{StaticResource ListSelected}" />
     <SolidColorBrush x:Key="TextDisabledBrush" Color="{StaticResource TextDisabled}" />
     <SolidColorBrush x:Key="TextOnAccentBrush" Color="{StaticResource TextOnAccent}" />
     <SolidColorBrush x:Key="AccentDarkBrush" Color="{StaticResource AccentDark}" />

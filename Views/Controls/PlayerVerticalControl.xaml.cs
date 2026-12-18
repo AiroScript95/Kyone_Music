@@ -4,19 +4,22 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Diagnostics;
 
 namespace KyoneMusic.Views.Controls
 {
     /// <summary>
-    /// Interação lógica para PlayerControl.xam
+    /// Interação lógica para PlayerVerticalControl.xam
     /// </summary>
-    public partial class PlayerControl : UserControl
+    public partial class PlayerVerticalControl : UserControl
     {
-        public PlayerControl()
+        public PlayerVerticalControl()
         {
             InitializeComponent();
             DataContextChanged += (_, e) =>
-        System.Diagnostics.Debug.WriteLine($"PlayerControl DataContext: {e.NewValue?.GetType().Name ?? "null"}");
+            {
+                Debug.WriteLine($"PlayerVerticalControl DataContext: {e.NewValue?.GetType().Name ?? "null"}");
+            };
         }
 
         /* ===== SLIDER EVENTS ===== */
@@ -25,8 +28,7 @@ namespace KyoneMusic.Views.Controls
         {
             if (e.ClickCount > 1) return;
 
-            if (sender is Slider slider && DataContext is PlayerViewModel viewModel)
-            {
+            if (sender is Slider slider && DataContext is PlayerViewModel viewModel) {
                 viewModel.EstaArrastando = true;
                 slider.CaptureMouse(); // Prende os eventos do rato no slider
 
@@ -49,10 +51,8 @@ namespace KyoneMusic.Views.Controls
 
         private void Slider_PreviewMouseUp(object sender, MouseButtonEventArgs e)
         {
-            if (sender is Slider slider && DataContext is PlayerViewModel viewModel)
-            {
-                if (slider.IsMouseCaptured)
-                {
+            if (sender is Slider slider && DataContext is PlayerViewModel viewModel) {
+                if (slider.IsMouseCaptured) {
                     slider.ReleaseMouseCapture();
                 }
 
@@ -84,6 +84,20 @@ namespace KyoneMusic.Views.Controls
             var miniPlayer = new MiniPlayerWindow(mainWindow);
             miniPlayer.Show();
             mainWindow.Hide();
+        }
+        private void BtnDispositivo_Click(object sender, RoutedEventArgs e)
+        {
+            //( DataContext as PlayerViewModel )?.CarregarDispositivos();
+            PopupDispositivo.IsOpen = true;
+        }
+
+        private async void Dispositivo_MouseUp(object sender, MouseButtonEventArgs e)
+        {
+            if (e.OriginalSource is DependencyObject origem
+                && ItemsControl.ContainerFromElement((ListBox)sender, origem) is ListBoxItem) {
+                await Task.Delay(180);
+                PopupDispositivo.IsOpen = false;
+            }
         }
     }
 }

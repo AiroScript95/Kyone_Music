@@ -1,0 +1,350 @@
+﻿<UserControl x:Class="KyoneMusic.Views.Controls.PlayerHorizontalControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:local="clr-namespace:KyoneMusic.Views.Controls"
+             xmlns:viewmodels="clr-namespace:KyoneMusic.ViewModels"
+             xmlns:h="clr-namespace:KyoneMusic.Helpers"
+             d:DataContext="{d:DesignInstance Type=viewmodels:PlayerViewModel}"
+             DataContext="{Binding PlayerViewModel}"
+             mc:Ignorable="d"
+             d:DesignHeight="100" d:DesignWidth="800">
+    <Border Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="0,1,0,0" CornerRadius="0">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0" Mouse.MouseUp="LyricsShow_MouseLeftButtonUp">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="auto" />
+                    <ColumnDefinition Width="100*" />
+                </Grid.ColumnDefinitions>
+                <Border Width="68"
+                        Height="68"
+                        Grid.Column="0"
+                        Margin="16,0"
+                        Background="{DynamicResource SurfaceBrush}"
+                        ClipToBounds="True"
+                        CornerRadius="4"
+                        Style="{StaticResource BorderClip}"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center">
+                    <Grid ClipToBounds="True" x:Name="RootGrid">
+                        <Image Source="{Binding MusicaAtual.Image, Converter={StaticResource BytesParaImagemConverter},ConverterParameter=140}"
+                               Stretch="UniformToFill"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Image Source="/Resources/Images/music-note.png"
+                               Visibility="{Binding MusicaAtual.Image, Converter={StaticResource NullToVisibilityConverter}}" />
+                    </Grid>
+                </Border>
+
+
+                <Grid Grid.Column="1" Width="190" HorizontalAlignment="Left" VerticalAlignment="Center" >
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding MusicaAtual.Titulo, FallbackValue={StaticResource Str_NenhumaMusica}}"
+                                   FontSize="18"
+                                   ToolTip="{Binding MusicaAtual.Titulo, FallbackValue={StaticResource Str_NenhumaMusica}}"
+                                   MaxWidth="220"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Center"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   TextAlignment="Left" />
+                        <TextBlock Text="{Binding MusicaAtual.Artista}"
+                                   FontSize="14"
+                                   MaxWidth="270"
+                                   ToolTip="{Binding MusicaAtual.Artista}"
+                                   FontWeight="Medium"
+                                   FontFamily="{DynamicResource FonteUIMedium}"
+                                   HorizontalAlignment="Left"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   TextAlignment="Left" />
+                    </StackPanel>
+                    <Button Command="{Binding AlternarGostoCommand}" AutomationProperties.Name=""
+                            CommandParameter="{Binding MusicaAtual}"
+                            Width="32" Grid.Column="1"   VerticalAlignment="Center"
+                            Height="32"
+                            HorizontalAlignment="Left"
+                            Margin="14,0,10,0">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource IconButtonSmall}">
+                                <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                                <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_Gosto}"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource TextError}" />
+                                    </Trigger>
+                                    <DataTrigger Binding="{Binding GostoAtual}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextError}" />
+                                        <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_RemoverGosto}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <iconPacks:PackIconPhosphorIcons Width="20"
+                                                         Height="20">
+                            <iconPacks:PackIconPhosphorIcons.Style>
+                                <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                    <Setter Property="Kind" Value="HeartBold" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding GostoAtual}"
+                                                     Value="True">
+                                            <Setter Property="Kind" Value="HeartFill" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </iconPacks:PackIconPhosphorIcons.Style>
+                        </iconPacks:PackIconPhosphorIcons>
+                    </Button>
+                </Grid>
+            </Grid>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0">
+                <!-- Controlos -->
+                <StackPanel Orientation="Horizontal"  Margin="0,0,0,0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+
+                    <Button Command="{Binding AlternarAleatorioCommand}"
+                            Style="{DynamicResource IconButtonSmall}"
+                            HorizontalAlignment="Right"
+                            Margin="4,0">
+                        <Grid>
+                            <iconPacks:PackIconPhosphorIcons Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <iconPacks:PackIconPhosphorIcons.Style>
+                                    <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                        <Setter Property="Kind" Value="ShuffleAngularBold" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Aleatorio}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </iconPacks:PackIconPhosphorIcons.Style>
+                            </iconPacks:PackIconPhosphorIcons>
+                        </Grid>
+                    </Button>
+
+                    <StackPanel Orientation="Horizontal" Margin="6,0">
+                        <Button Command="{Binding AnteriorCommand}" AutomationProperties.Name="{DynamicResource Str_Anterior}"
+                                ToolTip="{DynamicResource Str_Anterior}"
+                                Style="{StaticResource PlayerControlButton}"
+                                Margin="8,0" Padding="8" Width="38" Height="38">
+                            <Viewbox Width="30">
+                                <iconPacks:PackIconPhosphorIcons Kind="SkipBackFill" />
+                            </Viewbox>
+                        </Button>
+
+                        <Button Command="{Binding AlternarPlayPauseCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource PlayerPlayButton}">
+                                    <Setter Property="ToolTip" Value="{DynamicResource Str_Reproduzir}" />
+                                    <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_Reproduzir}" />
+                                    <Setter Property="Width" Value="40" />
+                                    <Setter Property="Height" Value="40" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding EstaTocando}" Value="true">
+                                            <Setter Property="ToolTip" Value="{DynamicResource Str_Pausar}" />
+                                            <Setter Property="AutomationProperties.Name" Value="{DynamicResource Str_Pausar}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <Viewbox Width="30">
+                                <iconPacks:PackIconPhosphorIcons>
+                                    <iconPacks:PackIconPhosphorIcons.Style>
+                                        <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                            <Setter Property="Kind"
+                                                    Value="PlayFill" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding EstaTocando}"
+                                                             Value="True">
+                                                    <Setter Property="Kind"
+                                                            Value="PauseFill" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </iconPacks:PackIconPhosphorIcons.Style>
+                                </iconPacks:PackIconPhosphorIcons>
+                            </Viewbox>
+                        </Button>
+
+                        <Button Command="{Binding ProximaCommand}"
+                                Style="{StaticResource PlayerControlButton}"
+                                ToolTip="{DynamicResource Str_Seguinte}"
+                                AutomationProperties.Name="{DynamicResource Str_Seguinte}"
+                                Margin="8,0" Padding="8" Width="38" Height="38">
+                            <Viewbox Width="30">
+                                <iconPacks:PackIconPhosphorIcons Kind="SkipForwardFill" />
+                            </Viewbox>
+                        </Button>
+                    </StackPanel>
+
+                    <Button Command="{Binding AlternarLoopCommand}"
+                            Style="{StaticResource IconButtonSmall}"
+                            HorizontalAlignment="Right"
+                            Margin="4,0">
+                        <Grid>
+                            <iconPacks:PackIconPhosphorIcons Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <iconPacks:PackIconPhosphorIcons.Style>
+                                    <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                        <Setter Property="Kind" Value="RepeatBold" />
+                                        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Repeticao}" Value="RepetirLista">
+                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Repeticao}" Value="RepetirUma">
+                                                <Setter Property="Kind" Value="RepeatOnceBold" />
+                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </iconPacks:PackIconPhosphorIcons.Style>
+                            </iconPacks:PackIconPhosphorIcons>
+                        </Grid>
+                    </Button>
+                </StackPanel>
+                <StackPanel Grid.Row="2" Orientation="Horizontal"
+                            HorizontalAlignment="Center" Margin="0,0,0,0">
+                    <TextBlock Text="{Binding TempoAtualFormatado, FallbackValue='00:00'}"
+                               FontSize="12" Typography.NumeralAlignment="Tabular"
+                               FontFamily="{DynamicResource FonteUIMedium}"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    <Slider Style="{StaticResource PrettySlider}"
+                            Width="300"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Center"
+                            Minimum="0"
+                            h:SliderHelper.AlturaBarra="4"
+                            Maximum="{Binding DuracaoTotalMs}"
+                            Value="{Binding PosicaoAtualMs}"
+                            PreviewMouseLeftButtonDown="Slider_PreviewMouseLeftButtonDown"
+                            PreviewMouseMove="Slider_PreviewMouseMove"
+                            PreviewMouseLeftButtonUp="Slider_PreviewMouseUp"
+                            PreviewMouseUp="Slider_PreviewMouseUp"
+                            Cursor="Hand" Margin="12,0" />
+                    <TextBlock Text="{Binding TempoTotalFormatado, FallbackValue='00:00'}"
+                               FontSize="12" Typography.NumeralAlignment="Tabular"
+                               FontFamily="{DynamicResource FonteUIMedium}"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </StackPanel>
+
+            </StackPanel>
+
+            <Grid Grid.Column="2">
+                <StackPanel Orientation="Horizontal" Margin="0,0,34,0"
+                            VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <!-- Botão Equalizador -->
+                    <Button Command="{Binding MostrarFilaReproducaoCommand}"
+                            Style="{StaticResource IconButtonSmall}"
+                            ToolTip="{DynamicResource Str_FilaReproducao}"
+                            AutomationProperties.Name="{DynamicResource Str_FilaReproducao}"
+                            HorizontalAlignment="Left"
+                            Margin="4,0">
+                        <iconPacks:PackIconPhosphorIcons Kind="QueueBold"
+                                                         Width="18" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                         Height="18" />
+                    </Button>
+                    <Button Command="{Binding AlternarEqualizadorCommand}"
+                            Style="{StaticResource IconButtonSmall}"
+                            ToolTip="{DynamicResource Str_Equalizador}"
+                            AutomationProperties.Name="{DynamicResource Str_Equalizador}"
+                            HorizontalAlignment="Left"
+                            Margin="4,0">
+                        <iconPacks:PackIconPhosphorIcons Kind="SlidersHorizontalBold"
+                                                         Width="18" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                         Height="18" />
+                    </Button>
+
+
+                    <Button Command="{Binding AlternarEqualizadorCommand}"
+                            Style="{StaticResource IconButtonSmall}"
+                            ToolTip="{DynamicResource Str_Volume}"
+                            AutomationProperties.Name="{DynamicResource Str_Volume}"
+                            HorizontalAlignment="Left"
+                            Margin="4,0">
+                        <iconPacks:PackIconPhosphorIcons Kind="SpeakerSimpleHighBold"
+                                                         Width="18" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                         Height="18" />
+                    </Button>
+
+                    <Button x:Name="BtnDispositivo"
+                            Style="{StaticResource IconButtonSmall}"
+                            Click="BtnDispositivo_Click"
+                            ToolTip="{DynamicResource Str_SaidaAudio}"
+                            AutomationProperties.Name="{DynamicResource Str_SaidaAudio}">
+                        <iconPacks:PackIconPhosphorIcons Kind="HeadphonesBold" Width="18" Height="18"
+                                                         Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </Button>
+
+                    <Popup x:Name="PopupDispositivo"
+                           PlacementTarget="{Binding ElementName=BtnDispositivo}"
+                           Placement="Top"
+                           StaysOpen="False"
+                           AllowsTransparency="True" PopupAnimation="Fade">
+                        <Border Background="{DynamicResource SurfaceRaisedBrush}"
+                                BorderBrush="{DynamicResource BorderBrush2}"
+                                BorderThickness="1" CornerRadius="8" Padding="4" Margin="8" MinWidth="220">
+                            <ListBox  ItemsSource="{Binding DispositivoAudios}"
+                                     SelectedItem="{Binding DispositivoSelecionado, Mode=TwoWay}"
+                                     ItemContainerStyle="{StaticResource HoverListBoxItemStyle}"
+                                     PreviewMouseLeftButtonUp="Dispositivo_MouseUp"
+                                     Background="Transparent" BorderThickness="0"
+                                     MaxHeight="240">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch" Margin="8,0" Cursor="Hand">
+                                            <iconPacks:PackIconPhosphorIcons Kind="SpeakerHigh" Height="16"
+                                                                             Width="16" HorizontalAlignment="Left"
+                                                                             VerticalAlignment="Center">
+                                                <iconPacks:PackIconPhosphorIcons.Style>
+                                                    <Style TargetType="iconPacks:PackIconPhosphorIcons">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                                                         Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </iconPacks:PackIconPhosphorIcons.Style>
+                                            </iconPacks:PackIconPhosphorIcons>
+                                            <TextBlock Text="{Binding Nome}" Padding="8,6" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                                                         Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                    </Popup>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

@@ -11,7 +11,9 @@ namespace KyoneMusic.Converters
     {
         public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is not byte[] capa || capa.Length == 0) return null;
+            if (value is not byte[] capa || capa.Length == 0) {
+                return null;
+            }
 
             var bmp = new BitmapImage();
             using (var ms = new MemoryStream(capa)) {
@@ -24,7 +26,9 @@ namespace KyoneMusic.Converters
 
             var conv = new FormatConvertedBitmap(bmp, PixelFormats.Bgra32, null, 0);
             int largura = conv.PixelWidth, altura = conv.PixelHeight;
-            if (altura < 2) return null;
+            if (altura < 2) {
+                return null;
+            }
 
             int stride = largura * 4;
             byte[] px = new byte[stride * altura];
@@ -41,7 +45,12 @@ namespace KyoneMusic.Converters
                     soma[0] += px[i + 2];
                     soma[1] += px[i + 1];
                     soma[2] += px[i];
-                    if (y < metade) nCima++; else nBaixo++;
+                    if (y < metade) {
+                        nCima++;
+                    }
+                    else {
+                        nBaixo++; 
+                    }
                 }
             }
 

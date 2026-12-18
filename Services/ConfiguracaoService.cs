@@ -9,7 +9,7 @@ namespace KyoneMusic.Services
     {
         private readonly object _configuracaoLock = new();
         private static string caminhoData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        private static string caminhoPasta = Path.Combine(caminhoData, "Kitsune");
+        private static string caminhoPasta = Path.Combine(caminhoData, "Kyone Music");
         private static string caminhoPastaConfig = Path.Combine(caminhoPasta, "Settings");
         private static string caminhoArquivo = Path.Combine(caminhoPastaConfig, "settings.json");
 
@@ -55,10 +55,12 @@ namespace KyoneMusic.Services
                     string caminhoTemp = caminhoArquivo + ".tmp";
                     File.WriteAllText(caminhoTemp, textJson);
 
-                    if (File.Exists(caminhoArquivo))
+                    if (File.Exists(caminhoArquivo)) {
                         File.Replace(caminhoTemp, caminhoArquivo, null);
-                    else
+                    }
+                    else {
                         File.Move(caminhoTemp, caminhoArquivo);
+                    }
                 }
                 catch (Exception ex) {
                     Debug.WriteLine($"Erro ao guardar configuração: {ex}");
@@ -75,7 +77,8 @@ namespace KyoneMusic.Services
                 };
 
                 string extensao = Path.GetExtension(caminho);
-                if (!extensoesValidas.Contains(extensao)) return;
+                if (!extensoesValidas.Contains(extensao))
+                    return;
                 string caminhoPastaAssets = Path.Combine(caminhoPasta, "Assets");
                 Directory.CreateDirectory(caminhoPastaAssets);
 
@@ -118,11 +121,17 @@ namespace KyoneMusic.Services
         {
             Configuracao config = CarregarConfiguracao();
 
-            if (config.RotaMusica.Count >= 5) return false;
+            if (config.RotaMusica.Count >= 5) {
+                return false;
+            }
 
-            if (config.RotaMusica.Contains(caminho)) return false;
+            if (config.RotaMusica.Contains(caminho)) {
+                return false;
+            }
 
-            if (!Directory.Exists(caminho)) return false;
+            if (!Directory.Exists(caminho)) {
+                return false;
+            }
 
             AtualizarConfiguracao(config =>
             {

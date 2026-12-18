@@ -1,11 +1,13 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
-using KyoneMusic.Models;
 using KyoneMusic.Helpers;
+using KyoneMusic.Models;
 using KyoneMusic.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace KyoneMusic.Services
@@ -17,10 +19,12 @@ namespace KyoneMusic.Services
         private readonly object _lock = new();
         private List<GrupoMusicas>? _albuns;
         private List<GrupoMusicas>? _artistas;
+        private OrdenacaoService ordenacao;
 
         public GruposService(BibliotecaService biblioteca)
         {
             _biblioteca = biblioteca;
+            ordenacao = App.ServiceProvider.GetRequiredService<OrdenacaoService>();
             WeakReferenceMessenger.Default.Register<BibliotecaAlteradaMessage>(this, (r, m) => ( (GruposService)r ).Invalidar());
         }
 
@@ -28,7 +32,7 @@ namespace KyoneMusic.Services
         {
             lock (_lock) { if (_albuns != null) return Task.FromResult(_albuns); }
 
-            List<Music> copia = _biblioteca.Musicas.ToList();
+            List<Music> copia = ordenacao.Ordenar(_biblioteca.Musicas.ToList(), "Alfabetica", false);
             return Task.Run(() =>
             {
                 List<GrupoMusicas> resultado = CalcularAlbuns(copia);
@@ -40,7 +44,7 @@ namespace KyoneMusic.Services
         public Task<List<GrupoMusicas>> ObterArtistasAsync()
         {
             lock (_lock) { if (_artistas != null) return Task.FromResult(_artistas); }
-            List<Music> copia = _biblioteca.Musicas.ToList();
+            List<Music> copia = ordenacao.Ordenar(_biblioteca.Musicas.ToList(), "Alfabetica", false);
             return Task.Run(() =>
             {
                 List<GrupoMusicas> resultado = CalcularArtistas(copia);
@@ -69,8 +73,9 @@ namespace KyoneMusic.Services
         {
             Nome = TextoHelper.NormalizarTexto(nome),
             Capa = musicas.Select(m => m.Image).FirstOrDefault(i => i != null),
-            ListaMusicas = musicas.Take(3).Select(m => m.Titulo).ToList(),
+            ListaMusicas = musicas.Take(2).Select(m => m.Titulo).ToList(),
             Musicas = musicas
         };
+
     }
 }

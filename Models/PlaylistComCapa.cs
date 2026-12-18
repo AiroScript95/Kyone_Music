@@ -1,24 +1,59 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace KyoneMusic.Models
 {
-    public class PlaylistComCapa
+    public class PlaylistComCapa : INotifyPropertyChanged
     {
-        public Playlist Playlist { get; set; }
-        public byte[]? Capa { get; set; }
-        public List<string> ListaMusicas { get; set; }
-        public bool MenuOpen { get; set; }
+        private Playlist playlist;
+        public Playlist Playlist {
+            get => playlist;
+            set {
+                playlist = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private byte[]? capa;
+        public byte[]? Capa {
+            get => capa;
+            set {
+                capa = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private List<string> listaMusicas;
+        public List<string> ListaMusicas {
+            get => listaMusicas;
+            set {
+                listaMusicas = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private bool menuOpen;
+        public bool MenuOpen {
+            get => menuOpen;
+            set {
+                menuOpen = value;
+                OnPropertyChanged();
+            }
+        }
 
         public PlaylistComCapa(Playlist playlist, byte[]? capa, List<string> listaMusicas, bool menuOpen)
         {
-            Playlist = playlist;
-            Capa = capa;
-            ListaMusicas = listaMusicas;
-            MenuOpen = menuOpen;
+            this.playlist = playlist;
+            this.capa = capa;
+            this.listaMusicas = listaMusicas;
+            this.menuOpen = menuOpen;
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected void OnPropertyChanged([CallerMemberName] string propertyName = "")
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

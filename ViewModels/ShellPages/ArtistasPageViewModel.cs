@@ -1,17 +1,21 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Extensions.DependencyInjection;
+using CommunityToolkit.Mvvm.Messaging;
 using KyoneMusic.Models;
 using KyoneMusic.Services;
+using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
+using System.Windows;
 
 namespace KyoneMusic.ViewModels.ShellPages
 {
     public partial class ArtistasPageViewModel : ObservableObject
     {
         [ObservableProperty] private List<GrupoMusicas> _artistas = new();
+
+        public PlayerViewModel PlayerViewModel { get; set; }
 
         private readonly BibliotecaService biblioteca;
 
@@ -27,26 +31,35 @@ namespace KyoneMusic.ViewModels.ShellPages
 
         public ObservableCollection<string> Alfabeto { get; } = new();
 
-        private readonly ShellViewModel _shell;
+       public ShellViewModel Shell { get; set; }
 
         public ArtistasPageViewModel(ShellViewModel shell)
         {
-            _shell = shell;
+            Shell = shell;
             biblioteca = App.ServiceProvider.GetRequiredService<BibliotecaService>();
+            PlayerViewModel = App.ServiceProvider.GetRequiredService<PlayerViewModel>();
 
-            if (_shell.EstaCarregandoMusicas)
-                _shell.PropertyChanged += Shell_PropertyChanged;
+            if (Shell.EstaCarregandoMusicas)
+                Shell.PropertyChanged += Shell_PropertyChanged;
             else
                 _ = CarregarAsync();
+
+            WeakReferenceMessenger.Default.Register<BibliotecaAlteradaMessage>(this, (recipient, message) =>
+            {
+                Application.Current.Dispatcher.BeginInvoke(() =>
+                {
+                    _ = CarregarAsync();
+                });
+            });
         }
 
         private void Shell_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName != nameof(ShellViewModel.EstaCarregandoMusicas) ||
-                _shell.EstaCarregandoMusicas)
+            Shell.EstaCarregandoMusicas)
                 return;
 
-            _shell.PropertyChanged -= Shell_PropertyChanged;
+            Shell.PropertyChanged -= Shell_PropertyChanged;
             _ = CarregarAsync();
         }
 
@@ -72,25 +85,25 @@ namespace KyoneMusic.ViewModels.ShellPages
         private List<string> SelecionarLetras()
         {
             var primeiras = Artistas
-                .Select(m => NormalizarPrimeiraLetra(m.Nome))
+.Select(m => NormalizarPrimeiraLetra(m.Nome))
                 .ToList();
 
             bool temNumeros = primeiras.Any(c => c >= '0' && c <= '9');
             bool temSimbolos = primeiras.Any(c => c == '&');
 
             var letras = Enumerable.Range('A', 26)
-                .Select(c => (char)c)
-                .Where(letra => primeiras.Contains(letra));
+   .Select(c => (char)c)
+   .Where(letra => primeiras.Contains(letra));
 
             var extras = primeiras
-                .Where(c => c != '\0' && c != '&' && c != '#'
-                            && !( c >= '0' && c <= '9' )
-                            && !( c >= 'A' && c <= 'Z' ))
-                .GroupBy(c => c)
-                .OrderByDescending(g => g.Count())
-                .Take(2)
-                .Select(g => g.Key)
-                .OrderBy(c => c);
+.Where(c => c != '\0' && c != '&' && c != '#'
+                   && !( c >= '0' && c <= '9' )
+                       && !( c >= 'A' && c <= 'Z' ))
+                       .GroupBy(c => c)
+                       .OrderByDescending(g => g.Count())
+                                .Take(2)
+                       .Select(g => g.Key)
+                       .OrderBy(c => c);
 
             var resultado = new List<string>();
             if (temSimbolos) resultado.Add("&");
@@ -131,17 +144,17 @@ namespace KyoneMusic.ViewModels.ShellPages
 
             if (letra == "#") {
                 alvo = Artistas.FirstOrDefault(m =>
-                    !string.IsNullOrEmpty(m.Nome) && char.IsAsciiDigit(NormalizarPrimeiraLetra(m.Nome)));
+                                                 !string.IsNullOrEmpty(m.Nome) && char.IsAsciiDigit(NormalizarPrimeiraLetra(m.Nome)));
             }
             else if (letra == "&") {
                 alvo = Artistas.FirstOrDefault(m =>
-                    string.IsNullOrEmpty(m.Nome) || ( !char.IsAsciiLetter(NormalizarPrimeiraLetra(m.Nome))
-                    && !char.IsAsciiDigit(NormalizarPrimeiraLetra(m.Nome)) ));
+                                                     string.IsNullOrEmpty(m.Nome) || ( !char.IsAsciiLetter(NormalizarPrimeiraLetra(m.Nome))
+                                                     && !char.IsAsciiDigit(NormalizarPrimeiraLetra(m.Nome)) ));
             }
             else {
                 char letraAlvo = char.ToUpperInvariant(letra[0]);
                 alvo = Artistas.FirstOrDefault(m =>
-                    !string.IsNullOrEmpty(m.Nome) && NormalizarPrimeiraLetra(m.Nome) == letraAlvo);
+                                                         !string.IsNullOrEmpty(m.Nome) && NormalizarPrimeiraLetra(m.Nome) == letraAlvo);
             }
             GrupoParaScroll = null;
             if (alvo != null) GrupoParaScroll = alvo;
@@ -150,9 +163,9 @@ namespace KyoneMusic.ViewModels.ShellPages
         [RelayCommand]
         private void AbrirArtista(GrupoMusicas grupo)
         {
-            GrupoDetailPageViewModel detalhe = new(_shell, () => new ArtistasPageViewModel(_shell), true);
+            GrupoDetailPageViewModel detalhe = new(Shell, () => new ArtistasPageViewModel(Shell), true);
             detalhe.Carregar(grupo);
-            _shell.CurrentPage = detalhe;
+            Shell.CurrentPage = detalhe;
         }
     }
 }

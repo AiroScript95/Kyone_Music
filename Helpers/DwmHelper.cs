@@ -45,7 +45,7 @@ namespace KyoneMusic.Helpers
             if (!SuportaDwmModerno) return;
             var hwnd = new WindowInteropHelper(window).Handle;
             int preference = DWMWCP_ROUND;
-            _ = DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
+            DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref preference, sizeof(int));
         }
 
         public static void DefinirCorBorda(Window window, Color cor)
@@ -53,7 +53,7 @@ namespace KyoneMusic.Helpers
             if (!SuportaDwmModerno) return;
             var hwnd = new WindowInteropHelper(window).Handle;
             uint colorRef = (uint)( cor.R | ( cor.G << 8 ) | ( cor.B << 16 ) );
-            _ = DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref colorRef, sizeof(uint));
+            DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref colorRef, sizeof(uint));
         }
 
         public static void DefinirCorTitleBar(Window window, Color cor)
@@ -61,7 +61,7 @@ namespace KyoneMusic.Helpers
             if (!SuportaDwmModerno) return;
             var hwnd = new WindowInteropHelper(window).Handle;
             int colorRef = cor.R | ( cor.G << 8 ) | ( cor.B << 16 );
-            _ = DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, ref colorRef, sizeof(int));
+            DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, ref colorRef, sizeof(int));
         }
     }
 }

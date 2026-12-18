@@ -9,9 +9,9 @@ namespace KyoneMusic.Helpers
 {
     public class TextoHelper
     {
-        public static string Texto(string chave, string termo)
+        public static string Texto(string chave, params object[] termos)
         {
-            return string.Format((string)Application.Current.FindResource(chave), termo);
+            return string.Format((string)Application.Current.FindResource(chave), termos);
         }
 
         public static string NormalizarTexto(string? texto)

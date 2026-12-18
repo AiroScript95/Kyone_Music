@@ -8,8 +8,9 @@ namespace KyoneMusic.Converters
     {
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
-            if (values == null || values.Length < 2)
+            if (values == null || values.Length < 2) {
                 return false;
+            }
 
             if (values[0] is Music musicaDoItem && values[1] is Music musicaAtual)
             {

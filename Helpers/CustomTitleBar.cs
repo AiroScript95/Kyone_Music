@@ -44,7 +44,9 @@ namespace KyoneMusic.Helpers
             FrameworkElement? hot = null;
             void SetHot(FrameworkElement? novo)
             {
-                if (ReferenceEquals(hot, novo)) return;
+                if (ReferenceEquals(hot, novo)) {
+                    return;
+                }
                 Pintar(hot, false);
                 hot = novo;
                 Pintar(hot, true);
@@ -53,30 +55,55 @@ namespace KyoneMusic.Helpers
             IntPtr Hook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
             {
 
-                if (msg == WM_NCMOUSELEAVE) { SetHot(null); return IntPtr.Zero; }
+                if (msg == WM_NCMOUSELEAVE) {
+                    SetHot(null);
+                    return IntPtr.Zero;
+                }
 
                 if (msg == WM_NCLBUTTONDOWN || msg == WM_NCLBUTTONUP) {
                     int ht = (int)wParam.ToInt64();
                     if (ht == HTMINBUTTON || ht == HTMAXBUTTON || ht == HTCLOSE) {
                         handled = true;
                         if (msg == WM_NCLBUTTONUP) {
-                            if (ht == HTMINBUTTON) SystemCommands.MinimizeWindow(window);
-                            else if (ht == HTCLOSE) SystemCommands.CloseWindow(window);
-                            else if (window.WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(window);
-                            else SystemCommands.MaximizeWindow(window);
+                            if (ht == HTMINBUTTON) {
+                                SystemCommands.MinimizeWindow(window);
+                            }
+                            else if (ht == HTCLOSE) {
+                                SystemCommands.CloseWindow(window);
+                            }
+                            else if (window.WindowState == WindowState.Maximized) {
+                                SystemCommands.RestoreWindow(window);
+                            }
+                            else {
+                                SystemCommands.MaximizeWindow(window);
+                            }
                             SetHot(null);
                         }
                         return IntPtr.Zero;
                     }
                 }
-                if (msg != WM_NCHITTEST) return IntPtr.Zero;
+                if (msg != WM_NCHITTEST) {
+                    return IntPtr.Zero;
+                }
 
                 int lp = unchecked((int)(long)lParam);
                 var client = window.PointFromScreen(new Point((short)( lp & 0xFFFF ), (short)( ( lp >> 16 ) & 0xFFFF )));
 
-                if (Hit(window, close, client)) { SetHot(close); handled = true; return (IntPtr)HTCLOSE; }
-                if (Hit(window, maximize, client)) { SetHot(maximize); handled = true; return (IntPtr)HTMAXBUTTON; }
-                if (Hit(window, minimize, client)) { SetHot(minimize); handled = true; return (IntPtr)HTMINBUTTON; }
+                if (Hit(window, close, client)) {
+                    SetHot(close);
+                    handled = true;
+                    return (IntPtr)HTCLOSE;
+                }
+                if (Hit(window, maximize, client)) {
+                    SetHot(maximize);
+                    handled = true;
+                    return (IntPtr)HTMAXBUTTON;
+                }
+                if (Hit(window, minimize, client)) {
+                    SetHot(minimize);
+                    handled = true;
+                    return (IntPtr)HTMINBUTTON;
+                }
 
                 SetHot(null);
                 return IntPtr.Zero;
@@ -88,13 +115,19 @@ namespace KyoneMusic.Helpers
                     source.AddHook(Hook);
             }
 
-            if (new WindowInteropHelper(window).Handle != IntPtr.Zero) AddHook();
-            else window.SourceInitialized += (_, _) => AddHook();
+            if (new WindowInteropHelper(window).Handle != IntPtr.Zero) {
+                AddHook();
+            }
+            else {
+                window.SourceInitialized += (_, _) => AddHook();
+            }
         }
 
         private static bool Hit(Window window, FrameworkElement element, Point clientPoint)
         {
-            if (!element.IsVisible) return false;
+            if (!element.IsVisible) {
+                return false;
+            }
             var pos = element.TranslatePoint(new Point(0, 0), window);
             var rect = new Rect(pos.X, pos.Y, element.ActualWidth, element.ActualHeight);
             rect.Inflate(2, 2);
@@ -110,9 +143,12 @@ namespace KyoneMusic.Helpers
 
         private static void Pintar(FrameworkElement? botao, bool ativo)
         {
-            if (botao is not Control c) return;
-            if (ativo) c.SetResourceReference(Control.BackgroundProperty, "SurfaceAltBrush");
-            else c.ClearValue(Control.BackgroundProperty);
+            if (botao is not Control c)
+                return;
+            if (ativo)
+                c.SetResourceReference(Control.BackgroundProperty, "SurfaceAltBrush");
+            else
+                c.ClearValue(Control.BackgroundProperty);
         }
     }
 }

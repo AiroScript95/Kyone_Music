@@ -17,8 +17,9 @@ namespace KyoneMusic.Converters
 
         public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is not byte[] bytes || bytes.Length == 0)
+            if (value is not byte[] bytes || bytes.Length == 0) {
                 return null;
+            }
 
             int largura = int.TryParse(parameter?.ToString(), out int valor) ? valor : LarguraPadrao;
 

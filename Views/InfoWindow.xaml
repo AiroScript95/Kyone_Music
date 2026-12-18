@@ -7,26 +7,87 @@
         mc:Ignorable="d"
         WindowStartupLocation="CenterOwner"
         WindowStyle="None"
-        Title="InfoWindow" Height="400" Width="600">
-    <Grid Background="{DynamicResource SurfaceBrush}">
-        <Grid Margin="10">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="auto"/>
-            </Grid.RowDefinitions>
-            <Grid>
+        ResizeMode="NoResize"
+        FontFamily="{DynamicResource FonteUI}"
+        Title="InfoWindow" Height="340" Width="580">
 
-                <Image Source="{Binding Image,Converter={StaticResource BytesParaImagemConverter},ConverterParameter=400}"/>
-                <TextBlock Text="{Binding Titulo}"/>
-                <TextBlock Text="{Binding Titulo}"/>
-                <TextBlock Text="{Binding Titulo}"/>
-                <TextBlock Text="{Binding Titulo}"/>
-                <TextBlock Text="{Binding Titulo}"/>
-                <TextBlock Text="{Binding Titulo}"/>
-            </Grid>
-            <Button Style="{StaticResource ActionButton}" Click="Fechar_Click"
-                    Content="{DynamicResource Str_Fechar}" HorizontalAlignment="Right"
-                    Grid.Row="1"/>
+    <Window.Resources>
+        <Style x:Key="InfoLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+        </Style>
+        <Style x:Key="InfoValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="0" Background="{DynamicResource SurfaceBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Capa + dados principais -->
+        <Grid Grid.Row="0" Margin="20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource BorderClip}" CornerRadius="12"
+                    Width="200" Height="200" VerticalAlignment="Center"
+                    Background="{DynamicResource SurfaceRaisedBrush}">
+                <Image Source="{Binding Image, Converter={StaticResource BytesParaImagemConverter}, ConverterParameter=400}"
+                       Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+
+            <StackPanel Grid.Column="1" Margin="24,0,0,0" VerticalAlignment="Center">
+                <StackPanel Margin="0,16">
+
+                    <TextBlock Style="{StaticResource InfoLabel}" Text="{DynamicResource Str_Artista}" />
+                    <TextBlock Text="{Binding Titulo}" Style="{StaticResource TituloSecao}" TextWrapping="Wrap"  />
+
+                </StackPanel>
+
+                <UniformGrid Columns="2">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource InfoLabel}" Text="{DynamicResource Str_Artista}" />
+                        <TextBlock Style="{StaticResource InfoValue}" Text="{Binding Artista}"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource InfoLabel}" Text="{DynamicResource Str_Album}" />
+                        <TextBlock Style="{StaticResource InfoValue}" Text="{Binding Album}" Margin="0,0,0,12" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource InfoLabel}" Text="{DynamicResource Str_Duracao}" />
+                        <TextBlock Style="{StaticResource InfoValue}"
+                                   Text="{Binding Duracao}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource InfoLabel}" Text="{DynamicResource Str_DataAdicao}" />
+                        <TextBlock Style="{StaticResource InfoValue}"
+                                   Text="{Binding DataAdicao, StringFormat='{}{0:dd/MM/yyyy}'}" />
+                    </StackPanel>
+                </UniformGrid>
+            </StackPanel>
         </Grid>
+
+        <!-- Caminho -->
+        <Border Grid.Row="1" Margin="12,0" Padding="16,8" CornerRadius="8"
+                Background="{DynamicResource SurfaceRaisedBrush}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource InfoValue}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                           Text="{Binding Caminho}" ToolTip="{Binding Caminho}" />
+            </StackPanel>
+        </Border>
+
+        <Button Grid.Row="2" Style="{StaticResource ActionButton}" Click="Fechar_Click"
+                Content="{DynamicResource Str_Fechar}" HorizontalAlignment="Right"
+                MinWidth="90" Margin="12" />
     </Grid>
 </Window>

@@ -11,7 +11,7 @@
     <FontFamily x:Key="FonteUISemiBold">/Resources/Fonts/#Figtree SemiBold, /Resources/Fonts/#Zen Kaku Gothic New, Segoe UI</FontFamily>
     <FontFamily x:Key="FonteUIBlack">/Resources/Fonts/#Figtree Black, /Resources/Fonts/#Zen Kaku Gothic New Black, Segoe UI</FontFamily>
 
-    <Duration x:Key="DuracaoTransicao">0:0:0.2</Duration>
+    <Duration x:Key="DuracaoTransicao">0:0:0.35</Duration>
 
     <!--Gerais-->
     <Style TargetType="Grid" x:Key="TransicaoEntrada">
@@ -129,7 +129,7 @@
     <Style x:Key="PlayerControlButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
         <Setter Property="MinWidth" Value="20" />
         <Setter Property="MinHeight" Value="20" />
-        <Setter Property="Padding" Value="16" />
+        <Setter Property="Padding" Value="8" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
@@ -138,9 +138,9 @@
     </Style>
 
     <Style x:Key="PlayerPlayButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
-        <Setter Property="MinWidth" Value="56" />
-        <Setter Property="MinHeight" Value="56" />
-        <Setter Property="Padding" Value="16" />
+        <Setter Property="MinWidth" Value="30" />
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="Padding" Value="8" />
         <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -382,10 +382,12 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Grid SnapsToDevicePixels="True">
-                        <Border x:Name="fundo" Background="{TemplateBinding Background}" />
+                        <Border x:Name="fundo" Background="{TemplateBinding Background}" CornerRadius="4"/>
                         <Border x:Name="hover" Background="{DynamicResource SurfaceRaisedBrush}"
+                                CornerRadius="4"
                                 Opacity="0" IsHitTestVisible="False" />
                         <Border x:Name="marcado" Background="{DynamicResource SurfaceAltBrush}"
+                                CornerRadius="4"
                                 Opacity="0" IsHitTestVisible="False" />
                         <ContentPresenter Margin="{TemplateBinding Padding}"
                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -521,7 +523,7 @@
     ======================================================-->
     <Style x:Key="ConfigCard" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="16" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush2}" />
@@ -556,11 +558,13 @@
     ======================================================-->
 
     <Style x:Key="PesquisaTextBox" TargetType="TextBox">
-        <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
         <Setter Property="CaretBrush" Value="{DynamicResource TextMutedBrush}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontFamily" Value="{DynamicResource FonteUIMedium}"/>
         <Setter Property="Padding" Value="8,0" />
         <Setter Property="Template">
             <Setter.Value>
@@ -577,7 +581,9 @@
                             <TextBlock x:Name="Placeholder"
                                        Text="{DynamicResource Str_Pesquisa}"
                                        Foreground="{DynamicResource TextMutedBrush}"
-                                       Margin="16,0"
+                                       Margin="18,0"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       FontFamily="{TemplateBinding FontFamily}"
                                        VerticalAlignment="Center"
                                        IsHitTestVisible="False"
                                        Visibility="Collapsed" />
@@ -600,7 +606,55 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <Style x:Key="PesquisaPillButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root"
+                            CornerRadius="6"
+                            Padding="10,0"
+                            Background="{DynamicResource SurfaceAltBrush}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
 
+                            <iconPacks:PackIconPhosphorIcons Kind="MagnifyingGlassBold" Foreground="{DynamicResource TextMutedBrush}"
+                                                             Grid.Column="0" VerticalAlignment="Center" Width="15"/>
+
+                            <TextBlock Grid.Column="1"
+                                       Margin="8,0"
+                                       VerticalAlignment="Center"
+                                       FontSize="12"
+                                       FontFamily="{DynamicResource FonteUIMedium}"
+                                       Text="{DynamicResource Str_Pesquisa}"
+                                       Foreground="{DynamicResource TextMutedBrush}"/>
+
+                            <Border Grid.Column="2"
+                                    VerticalAlignment="Center"
+                                    CornerRadius="4"
+                                    Padding="6,0"
+                                    BorderThickness="1"
+                                    BorderBrush="{DynamicResource TextMutedBrush}">
+                                <TextBlock Text="Ctrl+K" FontWeight="Bold"
+                                           FontSize="12" FontFamily="{DynamicResource FonteUI}"
+                                           Foreground="{DynamicResource TextMutedBrush}"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background"
+                                    Value="{DynamicResource SurfaceRaisedBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style x:Key="WinCaptionStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Width" Value="47" />

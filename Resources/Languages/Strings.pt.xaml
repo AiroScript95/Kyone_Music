@@ -108,6 +108,10 @@
     <system:String x:Key="Str_PastasEmFalta">Pastas em falta: {0}</system:String>
     <system:String x:Key="Str_LetraFonte">Letra fornecido por {0}</system:String>
     <system:String x:Key="Str_LetraEditada">editada</system:String>
+    <system:String x:Key="Str_Play">Play</system:String>
+    <system:String x:Key="Str_TocarPlaylist">Tocar playlist</system:String>
+    <system:String x:Key="Str_DuracaoMin">{0} min</system:String>
+    <system:String x:Key="Str_DuracaoHorasMin">{0}h {1}min</system:String>
 
     <!-- ===== Confirmações ===== -->
     <system:String x:Key="Str_ConfirmarExclusao">Tem a certeza de que quer eliminar isto?</system:String>
@@ -143,4 +147,17 @@
     <system:String x:Key="Str_Sobre">Sobre</system:String>
     <system:String x:Key="Str_LicencasTerceiros">Licenças de terceiros</system:String>
     <system:String x:Key="Str_DireitosReservados">Todos os direitos reservados.</system:String>
+    <!-- ===== Acessibilidade ===== -->
+    <system:String x:Key="Str_Progresso">Progresso</system:String>
+    <system:String x:Key="Str_RepetirUma">Repetir uma</system:String>
+    <system:String x:Key="Str_Gosto">Gostar</system:String>
+    <system:String x:Key="Str_RemoverGosto">Remover gosto</system:String>
+    <system:String x:Key="Str_Opcoes">Opções</system:String>
+    <system:String x:Key="Str_Limpar">Limpar</system:String>
+    <system:String x:Key="Str_Ordenar">Ordenar</system:String>
+    <system:String x:Key="Str_Minimizar">Minimizar</system:String>
+    <system:String x:Key="Str_Maximizar">Maximizar</system:String>
+    <system:String x:Key="Str_Restaurar">Restaurar</system:String>
+    <system:String x:Key="Str_Pesquisar">Pesquisar</system:String>
+    <system:String x:Key="Str_AbrirMiniPlayer">Abrir mini-player</system:String>
 </ResourceDictionary>

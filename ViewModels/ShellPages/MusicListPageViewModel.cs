@@ -84,7 +84,7 @@ namespace KyoneMusic.ViewModels.ShellPages
                     OnPropertyChanged(nameof(FormatoLista));
                 else if (e.PropertyName == nameof(ShellViewModel.EstaCarregandoMusicas)) {
                     OnPropertyChanged(nameof(EstaCarregandoMusicas));
-                    if (!Shell.EstaCarregandoMusicas)
+                    if (!EstaCarregandoMusicas)
                         AtualizarAlfabeto();
                 }
             };
@@ -154,13 +154,7 @@ namespace KyoneMusic.ViewModels.ShellPages
             configuracaoService.GuardarConfiguracao(config);
 
             List<Music> ordenadas = ordenacaoService.Ordenar(Musicas.ToList(), criterio, ordem);
-
-            for (int novoIndice = 0; novoIndice < ordenadas.Count; novoIndice++) {
-                Music musica = ordenadas[novoIndice];
-                int indiceAtual = Musicas.IndexOf(musica);
-                if (indiceAtual != novoIndice)
-                    Musicas.Move(indiceAtual, novoIndice);
-            }
+            bibliotecaService.Musicas.SubstituirTudo(ordenadas);
         }
 
         private List<string> SelecionarLetras()

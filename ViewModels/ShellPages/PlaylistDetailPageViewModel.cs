@@ -17,10 +17,9 @@ namespace KyoneMusic.ViewModels.ShellPages
     {
         private readonly DatabaseService _database;
         private readonly BibliotecaService _biblioteca;
-        private readonly ConfiguracaoService _configuracao;
         private readonly OrdenacaoService _ordenacaoService;
 
-        private readonly ShellViewModel _shell;
+        public ShellViewModel Shell { get; set; }
         public PlayerViewModel PlayerViewModel { get; set; }
         public Playlist? _playlistAtual;
         public ObservableCollection<Music> Musicas { get; set; } = new();
@@ -85,7 +84,7 @@ namespace KyoneMusic.ViewModels.ShellPages
             get {
                 var totalSegundos = Musicas.Sum(m => ( m.Duracao.TotalSeconds )); // supondo que existe esse campo em segundos
                 var ts = TimeSpan.FromSeconds(totalSegundos);
-                return ts.Hours > 0 ? $"{ts.Hours}h {ts.Minutes}min" : $"{ts.Minutes} min";
+                return ts.TotalHours >= 1? TextoHelper.Texto("Str_DuracaoHorasMin", (int)ts.TotalHours, ts.Minutes): TextoHelper.Texto("Str_DuracaoMin", ts.Minutes);
             }
         }
 
@@ -154,11 +153,10 @@ namespace KyoneMusic.ViewModels.ShellPages
 
         public PlaylistDetailPageViewModel(ShellViewModel shell, Func<object> voltarPara)
         {
-            _shell = shell;
+            Shell = shell;
             _voltarPara = voltarPara;
             _database = App.ServiceProvider.GetRequiredService<DatabaseService>();
             _biblioteca = App.ServiceProvider.GetRequiredService<BibliotecaService>();
-            _configuracao = App.ServiceProvider.GetRequiredService<ConfiguracaoService>();
             _ordenacaoService = App.ServiceProvider.GetRequiredService<OrdenacaoService>();
             PlayerViewModel = App.ServiceProvider.GetRequiredService<PlayerViewModel>();
             Musicas.CollectionChanged += (s, e) =>
@@ -167,6 +165,13 @@ namespace KyoneMusic.ViewModels.ShellPages
                 OnPropertyChanged(nameof(NumMusicas));
             };
             WeakReferenceMessenger.Default.Register<GostoAlteradoMessage>(this, (r, m) => ( (PlaylistDetailPageViewModel)r ).AoGostoAlterado(m.Musica));
+            WeakReferenceMessenger.Default.Register<PlaylistDetailPageViewModel, BibliotecaAlteradaMessage>(
+             this,
+             (r, m) => Application.Current.Dispatcher.BeginInvoke(() =>
+             {
+                 if (r._playlistAtual is null) return;
+                 r.Carregar(r._playlistAtual);
+             }));
         }
 
         public void Carregar(Playlist playlist)
@@ -183,7 +188,7 @@ namespace KyoneMusic.ViewModels.ShellPages
             {
                 List<Music> origem = [];
                 if (EhComLetra) {
-                    origem = [.. playlist.Musics];
+                    origem = playlist.Musics.ToList();
                     AtualizarCapa(playlist);
                 }
                 else {
@@ -348,7 +353,7 @@ namespace KyoneMusic.ViewModels.ShellPages
         }
 
         [RelayCommand]
-        private void Voltar() => _shell.CurrentPage = _voltarPara();
+        private void Voltar() => Shell.CurrentPage = _voltarPara();
 
         [RelayCommand]
         private void AbrirPainelAdicionar()
@@ -404,6 +409,13 @@ m => m.Caminho,
 
             PlayerViewModel.TocarMusica(embaralhada[0], embaralhada.ToList());
         }
+
+        [RelayCommand]
+        private void TocarLista()
+        {
+            PlayerViewModel.TocarMusica(Musicas[0], Musicas.ToList());
+        }
+
 
         [RelayCommand]
         private void MostrarPainelOrdenacao()

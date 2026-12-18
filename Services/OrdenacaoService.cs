@@ -13,10 +13,18 @@ namespace KyoneMusic.Services
 
             return criterio switch
             {
-                "Alfabetica" => ordemDesc ? lista.OrderByDescending(m => m.Titulo).ToList() : lista.OrderBy(m => m.Titulo).ToList(),
-                "MaisRecente" => ordemDesc ? lista.OrderByDescending(m => m.DataAdicionado).ToList() : lista.OrderBy(m => m.DataAdicionado).ToList(),
-                "MaisTocada" => ordemDesc ? lista.OrderByDescending(m => m.VezesTocada).ToList() : lista.OrderBy(m => m.VezesTocada).ToList(),
-                "Duracao" => ordemDesc ? lista.OrderByDescending(m => m.Duracao).ToList() : lista.OrderBy(m => m.Duracao).ToList(),
+                "Alfabetica" => ordemDesc
+                    ? lista.OrderByDescending(m => m.Titulo).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList()
+                    : lista.OrderBy(m => m.Titulo).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList(),
+                "MaisRecente" => ordemDesc
+                    ? lista.OrderByDescending(m => m.DataAdicionado).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList()
+                    : lista.OrderBy(m => m.DataAdicionado).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList(),
+                "MaisTocada" => ordemDesc
+                    ? lista.OrderByDescending(m => m.VezesTocada).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList()
+                    : lista.OrderBy(m => m.VezesTocada).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList(),
+                "Duracao" => ordemDesc
+                    ? lista.OrderByDescending(m => m.Duracao).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList()
+                    : lista.OrderBy(m => m.Duracao).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList(),
                 "Aleatorio" => Shuffle(lista),
                 _ => lista
             };
@@ -28,10 +36,18 @@ namespace KyoneMusic.Services
 
             return criterio switch
             {
-                "Alfabetica" => ordemDesc ? lista.OrderByDescending(m => m.Titulo).ToList() : lista.OrderBy(m => m.Titulo).ToList(),
-                "MaisRecente" => ordemDesc ? lista.ToList() : lista.AsEnumerable().Reverse().ToList(),
-                "MaisTocada" => ordemDesc ? lista.OrderByDescending(m => m.VezesTocada).ToList() : lista.OrderBy(m => m.VezesTocada).ToList(),
-                "Duracao" => ordemDesc ? lista.OrderByDescending(m => m.Duracao).ToList() : lista.OrderBy(m => m.Duracao).ToList(),
+                "Alfabetica" => ordemDesc
+                    ? lista.OrderByDescending(m => m.Titulo).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList()
+                    : lista.OrderBy(m => m.Titulo).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList(),
+                "MaisRecente" => ordemDesc
+                    ? lista.OrderByDescending(m => m.DataAdicionado).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList()
+                    : lista.OrderBy(m => m.DataAdicionado).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList(),
+                "MaisTocada" => ordemDesc
+                    ? lista.OrderByDescending(m => m.VezesTocada).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList()
+                    : lista.OrderBy(m => m.VezesTocada).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList(),
+                "Duracao" => ordemDesc
+                    ? lista.OrderByDescending(m => m.Duracao).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList()
+                    : lista.OrderBy(m => m.Duracao).ThenBy(m => m.Caminho, StringComparer.OrdinalIgnoreCase).ToList(),
                 "Aleatorio" => Shuffle(lista),
                 _ => lista
             };

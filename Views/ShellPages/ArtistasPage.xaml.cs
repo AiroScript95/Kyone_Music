@@ -1,4 +1,6 @@
-﻿using System;
+﻿using KyoneMusic.Models;
+using KyoneMusic.ViewModels.ShellPages;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,6 +25,14 @@ namespace KyoneMusic.Views.ShellPages
         public ArtistasPage()
         {
             InitializeComponent();
+        }
+
+        private void AbrirArtista_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is FrameworkElement elemento && elemento.DataContext is GrupoMusicas item) {
+                if (DataContext is ArtistasPageViewModel viewModel)
+                    viewModel.AbrirArtistaCommand.Execute(item);
+            }
         }
     }
 }

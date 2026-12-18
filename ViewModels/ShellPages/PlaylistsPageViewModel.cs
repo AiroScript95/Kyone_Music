@@ -17,18 +17,20 @@ namespace KyoneMusic.ViewModels.ShellPages
         public ObservableCollection<PlaylistComCapa> Playlists { get; set; } = new ObservableCollection<PlaylistComCapa>();
         protected BibliotecaService _biblioteca;
         private OrdenacaoService _ordenacaoService;
+        public PlayerViewModel PlayerViewModel { get; }
         public ObservableCollection<Music> Musicas { get; set; } = new();
         protected DatabaseService _database;
-        protected ShellViewModel _shell;
+        public ShellViewModel Shell { get; set; }
         private Dictionary<string, Music> _porCaminho;
         private const int maxItem = 2;
 
         public PlaylistsPageViewModel(ShellViewModel shell)
         {
+            Shell = shell;
             _database = App.ServiceProvider.GetRequiredService<DatabaseService>();
             _biblioteca = App.ServiceProvider.GetRequiredService<BibliotecaService>();
             _ordenacaoService = App.ServiceProvider.GetRequiredService<OrdenacaoService>();
-            _shell = shell;
+            PlayerViewModel = App.ServiceProvider.GetRequiredService<PlayerViewModel>();
 
             List<Playlist> existentes = _database.ListarPlaylists();
 
@@ -49,7 +51,6 @@ namespace KyoneMusic.ViewModels.ShellPages
             List<Music> existentes = todosCaminhos.Select(c => porCaminho.TryGetValue(c, out Music? m) ? m : null).OfType<Music>().ToList();
             Debug.WriteLine($"{playlist.Ordem},{playlist.Direcao}");
             List<Music> lista = _ordenacaoService.OrdenarPlaylist(existentes, playlist.Ordem, playlist.Direcao);
-
             byte[]? capa = lista.FirstOrDefault()?.Image;
             bool menuOpen = true;
 
@@ -58,6 +59,8 @@ namespace KyoneMusic.ViewModels.ShellPages
             if (playlist.Name == "Favoritos") {
                 menuOpen = false;
             }
+
+            playlist.Musics = lista;
             playlist.NumMusicas = TextoHelper.Texto("Str_NumMusicas", $"{lista.Count}");
 
             return new PlaylistComCapa(playlist, capa, listaMusicas, menuOpen);
@@ -86,24 +89,24 @@ namespace KyoneMusic.ViewModels.ShellPages
         [RelayCommand]
         private void MostrarModal()
         {
-            _shell.MostrarModalCriarPlaylist = true;
+            Shell.MostrarModalCriarPlaylist = true;
         }
 
         [RelayCommand]
         public void AbrirPlaylist(Playlist playlist)
         {
-            PlaylistDetailPageViewModel detalhe = new(_shell, () => new PlaylistsPageViewModel(_shell));
+            PlaylistDetailPageViewModel detalhe = new(Shell, () => new PlaylistsPageViewModel(Shell));
             detalhe.Carregar(playlist);
-            if (playlist.Name == "Favoritos") _shell.Page = "Favoritos";
-            _shell.CurrentPage = detalhe;
+            if (playlist.Name == "Favoritos") Shell.Page = "Favoritos";
+            Shell.CurrentPage = detalhe;
         }
 
         [RelayCommand]
         private void PedirExclusao(Playlist playlist)
         {
-            _shell.Playlist = playlist;
-            _shell.PlayListParaExcluir = TextoHelper.Texto("Str_ConfirmarEliminarPlaylist", playlist.Name);
-            _shell.MostrarConfirmacaoExclusaoPlaylist = true;
+            Shell.Playlist = playlist;
+            Shell.PlayListParaExcluir = TextoHelper.Texto("Str_ConfirmarEliminarPlaylist", playlist.Name);
+            Shell.MostrarConfirmacaoExclusaoPlaylist = true;
         }
 
         [RelayCommand]
@@ -115,6 +118,14 @@ namespace KyoneMusic.ViewModels.ShellPages
             }
             ;
             window.ShowDialog();
+        }
+
+        [RelayCommand]
+        private void TocarPlaylist(Playlist playlist)
+        {
+            if (playlist?.Musics is not { Count: > 0 }) return;
+
+            PlayerViewModel.TocarMusica(playlist.Musics[0], playlist.Musics);
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
