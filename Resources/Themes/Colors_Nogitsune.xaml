@@ -10,7 +10,7 @@
     <!-- ===== TEXTO ===== -->
     <Color x:Key="TextPrimary">#ECE6F2</Color>
     <Color x:Key="TextSecondary">#B8ACC8</Color>
-    <Color x:Key="TextMuted">#8E81A3</Color>
+    <Color x:Key="TextMuted">#A89BBD</Color>
     <Color x:Key="TextDisabled">#564B66</Color>
     <Color x:Key="TextOnAccent">#FFF4F4</Color>
 
@@ -26,21 +26,21 @@
     <Color x:Key="AccentAltLight">#967DCB</Color>
 
     <!-- ===== BOTÕES ===== -->
-    <Color x:Key="ButtonSurface">#251C34</Color>
-    <Color x:Key="ButtonSurfaceHover">#2F2442</Color>
-    <Color x:Key="ButtonSurfacePressed">#3A2D52</Color>
+    <Color x:Key="ButtonSurface">#32264A</Color>
+    <Color x:Key="ButtonSurfaceHover">#3D2F59</Color>
+    <Color x:Key="ButtonSurfacePressed">#483868</Color>
     <Color x:Key="ButtonIcon">#B8ACC8</Color>
     <Color x:Key="ButtonIconHover">#E8505C</Color>
 
     <!-- ===== LISTA ===== -->
     <Color x:Key="ListHover">#14ECE6F2</Color> <!-- TextPrimary a 8% -->
-    <Color x:Key="ListSelected">#6b3B1A30</Color>
+    <Color x:Key="ListSelected">#996E2C58</Color>
     <Color x:Key="ListSelectedBorder">#E8505C</Color>
 
     <!-- ===== BORDAS ===== -->
-    <Color x:Key="Border">#2C2240</Color>
+    <Color x:Key="Border">#43355F</Color>
     <Color x:Key="BorderStrong">#4C3F68</Color>
-    <Color x:Key="Divider">#1D1629</Color>
+    <Color x:Key="Divider">#35294C</Color>
 
     <!-- ===== ESTADOS FUNCIONAIS ===== -->
     <Color x:Key="Success">#5FB07F</Color>
@@ -56,7 +56,7 @@
 
     <!-- ===== PLAYER ===== -->
     <Color x:Key="ProgressFill">#E8505C</Color>
-    <Color x:Key="ProgressTrack">#2C2240</Color>
+    <Color x:Key="ProgressTrack">#4A3A68</Color>
 
     <!-- ===== SOMBRA ===== -->
     <Color x:Key="Shadow">#80000000</Color>

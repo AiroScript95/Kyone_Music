@@ -9,7 +9,7 @@
     <!-- ===== TEXTO ===== -->
     <Color x:Key="TextPrimary">#DDE2E1</Color>
     <Color x:Key="TextSecondary">#9BA8AB</Color>
-    <Color x:Key="TextMuted">#75868C</Color>
+    <Color x:Key="TextMuted">#92A3A9</Color>
     <Color x:Key="TextDisabled">#3A4B52</Color>
     <Color x:Key="TextOnAccent">#05171C</Color>
 
@@ -33,13 +33,13 @@
 
     <!-- ===== LISTA ===== -->
     <Color x:Key="ListHover">#14DDE2E1</Color>
-    <Color x:Key="ListSelected">#6b2A4050</Color>
+    <Color x:Key="ListSelected">#99456F88</Color>
     <Color x:Key="ListSelectedBorder">#8FAFC7</Color>
 
     <!-- ===== BORDAS ===== -->
-    <Color x:Key="Border">#1F363D</Color>
+    <Color x:Key="Border">#35545E</Color>
     <Color x:Key="BorderStrong">#48636C</Color>
-    <Color x:Key="Divider">#17282E</Color>
+    <Color x:Key="Divider">#2A454E</Color>
 
     <!-- ===== ESTADOS FUNCIONAIS ===== -->
     <Color x:Key="Success">#7BAF8F</Color>
@@ -56,7 +56,7 @@
 
     <!-- ===== PLAYER ===== -->
     <Color x:Key="ProgressFill">#8FAFC7</Color>
-    <Color x:Key="ProgressTrack">#233E47</Color>
+    <Color x:Key="ProgressTrack">#3B5F6A</Color>
 
     <!-- ===== SOMBRA ===== -->
     <Color x:Key="Shadow">#66000000</Color>
