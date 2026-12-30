@@ -41,7 +41,7 @@
 
                         <DataTrigger Binding="{Binding PlayerViewModel.MusicaAtual, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}" Value="Visible">
                             <Setter Property="Width" Value="400" />
-                            <Setter Property="Margin" Value="0,0,16,0" />
+                            <Setter Property="Margin" Value="0,0,8,0" />
                             <DataTrigger.ExitActions>
                                 <BeginStoryboard x:Name="Saida">
                                     <Storyboard>
@@ -114,13 +114,13 @@
 
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <vwp:VirtualizingWrapPanel ItemSize="332,132" StretchItems="True" />
+                        <vwp:VirtualizingWrapPanel ItemSize="280,132" StretchItems="True" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
 
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border  Height="120" Margin="6"
+                        <Border  Height="120" Margin="4"
                                 CornerRadius="16"
                                 ClipToBounds="True"
                                 Style="{StaticResource BorderClip}"

@@ -736,10 +736,11 @@
                             <Grid ClipToBounds="True">
                                 <Grid.Style>
                                     <Style TargetType="Grid">
-                                        <Setter Property="Opacity" Value="0.66" />
+                                        <Setter Property="Opacity" Value="1" />
                                         <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding MostrarImage}" Value="True">
+                                                <Setter Property="Opacity" Value="0.66" />
                                                 <Setter Property="Background" Value="{DynamicResource SurfaceOverlayBrush}" />
                                             </DataTrigger>
                                         </Style.Triggers>

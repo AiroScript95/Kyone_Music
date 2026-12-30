@@ -178,7 +178,6 @@
             </Border>
             <!-- ===== LISTA DE MÚSICAS ===== -->
             <Grid Grid.Row="2">
-                <Grid Background="{DynamicResource SurfaceOverlayBrush}" Opacity="0.25" />
                 <ListBox x:Name="ScrollPrincipal"  Margin="24" ItemsSource="{Binding Musicas}"
                          Background="Transparent"
                          Padding="8,0"

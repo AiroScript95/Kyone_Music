@@ -750,7 +750,7 @@ namespace KyoneMusic.ViewModels
                 return;
             }
 
-            if (EstaTocando && string.Equals(MusicaAtual?.Caminho, musica.Caminho, StringComparison.OrdinalIgnoreCase) && !force) {
+            if (string.Equals(MusicaAtual?.Caminho, musica.Caminho, StringComparison.OrdinalIgnoreCase) && !force) {
                 return;
             }
 
@@ -884,7 +884,7 @@ namespace KyoneMusic.ViewModels
                 }
 
                 if (Repeticao == ModoRepeticao.RepetirUma && audioPlayerService.Terminou == true) {
-                    TocarMusica(MusicaAtual);
+                    TocarMusica(MusicaAtual,force:true);
                     return;
                 }
 
@@ -950,7 +950,7 @@ namespace KyoneMusic.ViewModels
                 }
 
                 if (audioPlayerService.ObterPosicaoAtual() <= 0 && audioPlayerService.ObterDuracaoTotal() <= 0) {
-                    TocarMusica(MusicaAtual, ListaAtual);
+                    TocarMusica(MusicaAtual, ListaAtual,force:true);
                     return;
                 }
 
@@ -1165,7 +1165,7 @@ namespace KyoneMusic.ViewModels
                 }
             }
 
-            LinhaLetra? linha = indiceEncontrado >= 0? linhas[indiceEncontrado]: null;
+            LinhaLetra? linha = indiceEncontrado >= 0 ? linhas[indiceEncontrado] : null;
 
             if (linha != LinhaAtual) {
                 LinhaAtual = linha;

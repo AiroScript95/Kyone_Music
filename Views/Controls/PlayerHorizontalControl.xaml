@@ -29,7 +29,7 @@
                         Height="68"
                         Grid.Column="0"
                         Margin="16,0"
-                        Background="{DynamicResource SurfaceBrush}"
+                        Background="{DynamicResource SurfaceRaisedBrush}"
                         ClipToBounds="True"
                         CornerRadius="4"
                         Style="{StaticResource BorderClip}"
@@ -39,8 +39,9 @@
                         <Image Source="{Binding MusicaAtual.Image, Converter={StaticResource BytesParaImagemConverter},ConverterParameter=140}"
                                Stretch="UniformToFill"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Image Source="/Resources/Images/music-note.png"
-                               Visibility="{Binding MusicaAtual.Image, Converter={StaticResource NullToVisibilityConverter}}" />
+                        <iconPacks:PackIconPhosphorIcons Kind="MusicNoteFill" Foreground="{DynamicResource ButtonIconBrush}"
+                                                         HorizontalAlignment="Center" VerticalAlignment="Center" Width="20" Height="20"
+                                                         Visibility="{Binding MusicaAtual.Image, Converter={StaticResource NullToVisibilityConverter}}" />
                     </Grid>
                 </Border>
 

@@ -600,7 +600,7 @@
 
                             <DataTrigger Binding="{Binding PlayerViewModel.MusicaAtual, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}" Value="Visible">
                                 <Setter Property="Width" Value="400" />
-                                <Setter Property="Margin" Value="0,0,16,0" />
+                                <Setter Property="Margin" Value="0,0,8,0" />
                                 <DataTrigger.ExitActions>
                                     <BeginStoryboard>
                                         <Storyboard>
@@ -699,7 +699,7 @@
                                 <Setter Property="ItemsPanel">
                                     <Setter.Value>
                                         <ItemsPanelTemplate>
-                                            <vwp:VirtualizingWrapPanel ItemSize="400,86" StretchItems="True" />
+                                            <vwp:VirtualizingWrapPanel ItemSize="360,86" StretchItems="True" />
                                         </ItemsPanelTemplate>
                                     </Setter.Value>
                                 </Setter>
@@ -809,8 +809,7 @@
                         <Style TargetType="Border">
                             <Setter Property="Height" Value="0" />
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding Shell.EstaCarregandoMusicas}"
-                                             Value="true">
+                                <DataTrigger Binding="{Binding EstaCarregandoMusicas}" Value="true">
                                     <DataTrigger.EnterActions>
                                         <BeginStoryboard>
                                             <Storyboard>

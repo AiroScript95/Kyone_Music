@@ -11,14 +11,14 @@
              d:DataContext="{d:DesignInstance Type=viewmodels:PlayerViewModel}"
              DataContext="{Binding PlayerViewModel}"
              mc:Ignorable="d"
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="800" d:DesignWidth="400">
     <Border Background="{DynamicResource SurfaceBrush}"  Padding="16"
             BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1,1,1,0" CornerRadius="16,0,0,0">
         <Grid  Margin="0" ClipToBounds="True">
             <Grid.RowDefinitions>
-                <RowDefinition Height="55*"/>
-                <RowDefinition Height="15*"/>
-                <RowDefinition Height="auto" />
+                <RowDefinition Height="55*" MinHeight="320"/>
+                <RowDefinition Height="auto"/>
+                <RowDefinition Height="auto"/>
                 <RowDefinition Height="15*" />
                 <RowDefinition Height="10*" />
                 <RowDefinition Height="auto" />
@@ -35,7 +35,7 @@
                     ClipToBounds="True"
                     CornerRadius="8"
                     Style="{StaticResource BorderClip}">
-                <Grid ClipToBounds="True" x:Name="RootGrid">
+                <Grid ClipToBounds="True" x:Name="RootGrid" Background="Transparent">
                     <Image Source="{Binding MusicaAtual.Image, Converter={StaticResource BytesParaImagemConverter}}"
                            Stretch="UniformToFill"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />

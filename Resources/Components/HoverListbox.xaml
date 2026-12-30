@@ -45,14 +45,14 @@
 
                                         <DoubleAnimation Storyboard.TargetName="Container"
                                                          Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"
-                                                         To="1.01" Duration="{StaticResource DuracaoTransicao}">
+                                                         To="1.005" Duration="{StaticResource DuracaoTransicao}">
                                             <DoubleAnimation.EasingFunction>
                                                 <QuadraticEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
                                         </DoubleAnimation>
                                         <DoubleAnimation Storyboard.TargetName="Container"
                                                          Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"
-                                                         To="1.01" Duration="{StaticResource DuracaoTransicao}">
+                                                         To="1.005" Duration="{StaticResource DuracaoTransicao}">
                                             <DoubleAnimation.EasingFunction>
                                                 <QuadraticEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>
@@ -60,7 +60,7 @@
                                         <!-- pequena elevação -->
                                         <DoubleAnimation Storyboard.TargetName="Container"
                                                          Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.Y)"
-                                                         To="-1" Duration="{StaticResource DuracaoTransicao}">
+                                                         To="-0.5" Duration="{StaticResource DuracaoTransicao}">
                                             <DoubleAnimation.EasingFunction>
                                                 <QuadraticEase EasingMode="EaseOut" />
                                             </DoubleAnimation.EasingFunction>

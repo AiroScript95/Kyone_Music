@@ -10,7 +10,7 @@
         xmlns:viewmodels="clr-namespace:KyoneMusic.ViewModels"
         d:DataContext="{d:DesignInstance Type=viewmodels:EditarPlaylistViewModel}"
         Title=""
-        Width="340" Height="380"
+        Width="340" Height="360"
         WindowStyle="None"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource SurfaceBrush}"

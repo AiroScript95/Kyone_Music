@@ -22,7 +22,7 @@
         Background="Transparent"
         Focusable="True"
         FontFamily="{DynamicResource FonteUI}"
-        Width="1200" Height="700" MinWidth="1020" MinHeight="680">
+        Width="1200" Height="700" MinWidth="1024" MinHeight="680">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:LoadingViewModel}">
             <views:LoadingScreem />
@@ -51,8 +51,7 @@
         <KeyBinding Key="D4" Modifiers="Ctrl" Command="{Binding Shell.IrParaArtistasCommand}" />
         <KeyBinding Key="D5" Modifiers="Ctrl" Command="{Binding Shell.IrParaAlbunsCommand}" />
         <KeyBinding Key="OemComma" Modifiers="Ctrl" Command="{Binding Shell.IrParaConfiguracoesCommand}" />
-        <!--<KeyBinding Key="p" Modifiers="Ctrl" Command="{Binding Player.AlternarPlayPauseCommand}" />-->
-        <KeyBinding Key="Space" Modifiers="Ctrl" Command="{Binding Player.AlternarPlayPauseCommand}" />
+        <KeyBinding Key="p" Modifiers="Ctrl" Command="{Binding Player.AlternarPlayPauseCommand}" />
     </Window.InputBindings>
 
     <!-- ===== CONTEÚDO (Loading / Shell) ===== -->

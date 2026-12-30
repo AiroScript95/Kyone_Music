@@ -19,7 +19,9 @@ namespace KyoneMusic.ViewModels
     {
         /* ESTADOS - (Campos/Propriedades) */
         protected DatabaseService _databaseService;
-        public PlayerViewModel Player { get; set; }
+        public PlayerViewModel Player {
+            get; set;
+        }
         protected ConfiguracaoService configuracaoService;
         protected AudioPlayerService audio;
         private PlaylistsPageViewModel playlistPageViewModel;
@@ -63,14 +65,20 @@ namespace KyoneMusic.ViewModels
 
         public string Border {
             get => _border;
-            set { _border = value; OnPropertyChanged(); }
+            set {
+                _border = value;
+                OnPropertyChanged();
+            }
         }
 
         private string _formatoLista = "List";
 
         public string FormatoLista {
             get => _formatoLista;
-            set { _formatoLista = value; OnPropertyChanged(); }
+            set {
+                _formatoLista = value;
+                OnPropertyChanged();
+            }
         }
 
         private string _page = "MusicList";
@@ -97,7 +105,10 @@ namespace KyoneMusic.ViewModels
 
         public bool EstaCarregandoMusicas {
             get => _estaCarregandoMusicas;
-            set { _estaCarregandoMusicas = value; OnPropertyChanged(); }
+            set {
+                _estaCarregandoMusicas = value;
+                OnPropertyChanged();
+            }
         }
 
         public ObservableCollection<string> PastasEmFalta { get; } = new();
@@ -106,7 +117,10 @@ namespace KyoneMusic.ViewModels
 
         public bool MostrarAvisoPastas {
             get => _mostrarAvisoPastas;
-            set { _mostrarAvisoPastas = value; OnPropertyChanged(); }
+            set {
+                _mostrarAvisoPastas = value;
+                OnPropertyChanged();
+            }
         }
 
         private bool _mostrarModalCriarPlaylist = false;
@@ -153,7 +167,10 @@ namespace KyoneMusic.ViewModels
 
         public ObservableCollection<Music> TodasAsMusicas {
             get => _todasAsMusicas;
-            set { _todasAsMusicas = value; OnPropertyChanged(); }
+            set {
+                _todasAsMusicas = value;
+                OnPropertyChanged();
+            }
         }
 
         private List<Music> _todasAsMusicasOriginal = new();
@@ -184,35 +201,50 @@ namespace KyoneMusic.ViewModels
 
         public bool PesquisaAberta {
             get => _pesquisaAberta;
-            set { _pesquisaAberta = value; OnPropertyChanged(); }
+            set {
+                _pesquisaAberta = value;
+                OnPropertyChanged();
+            }
         }
 
         private ObservableCollection<Music> _resultadosMusica = new();
 
         public ObservableCollection<Music> ResultadosMusica {
             get => _resultadosMusica;
-            private set { _resultadosMusica = value; OnPropertyChanged(); }
+            private set {
+                _resultadosMusica = value;
+                OnPropertyChanged();
+            }
         }
 
         private ObservableCollection<GrupoMusicas> _resultadosAlbuns = new();
 
         public ObservableCollection<GrupoMusicas> ResultadosAlbuns {
             get => _resultadosAlbuns;
-            private set { _resultadosAlbuns = value; OnPropertyChanged(); }
+            private set {
+                _resultadosAlbuns = value;
+                OnPropertyChanged();
+            }
         }
 
         private ObservableCollection<GrupoMusicas> _resultadosArtistas = new();
 
         public ObservableCollection<GrupoMusicas> ResultadosArtistas {
             get => _resultadosArtistas;
-            private set { _resultadosArtistas = value; OnPropertyChanged(); }
+            private set {
+                _resultadosArtistas = value;
+                OnPropertyChanged();
+            }
         }
 
         private ObservableCollection<Playlist> _resultadosPlaylists = new();
 
         public ObservableCollection<Playlist> ResultadosPlaylists {
             get => _resultadosPlaylists;
-            private set { _resultadosPlaylists = value; OnPropertyChanged(); }
+            private set {
+                _resultadosPlaylists = value;
+                OnPropertyChanged();
+            }
         }
 
         public Playlist? Playlist;
@@ -221,7 +253,10 @@ namespace KyoneMusic.ViewModels
 
         public TextAlignment Align {
             get => _align;
-            set { _align = value; OnPropertyChanged(); }
+            set {
+                _align = value;
+                OnPropertyChanged();
+            }
         }
 
         private bool modoControleHorizontal = false;
@@ -259,10 +294,14 @@ namespace KyoneMusic.ViewModels
             Border = config.BorderColor;
             FormatoLista = config.FormatoLista;
             ModoControleHorizontal = config.ModoControle == "Horizontal";
-            if (ModoControleHorizontal) OcultarControles = true;
-            else OcultarControles = false;
+            if (ModoControleHorizontal) {
+                OcultarControles = true;
+            }
+            else {
+                OcultarControles = false;
+            }
 
-                _biblioteca.PastasEmFalta += OnPastasEmFalta;
+            _biblioteca.PastasEmFalta += OnPastasEmFalta;
             _biblioteca.BibliotecaCarregada += OnBibliotecaCarregada;
 
             _ = CarregarBiblioteca(config.RotaMusica);
@@ -381,7 +420,8 @@ namespace KyoneMusic.ViewModels
         private void AbrirFavoritos()
         {
             Playlist? favoritos = _databaseService.ListarPlaylists().FirstOrDefault(p => p.Name == "Favoritos");
-            if (favoritos == null) return;
+            if (favoritos == null)
+                return;
             PlaylistDetailPageViewModel detalhe = new(this, () => new PlaylistsPageViewModel(this));
             detalhe.Carregar(favoritos);
             Page = "Favoritos";
@@ -398,7 +438,8 @@ namespace KyoneMusic.ViewModels
         [RelayCommand]
         private void CriarPlaylist()
         {
-            if (string.IsNullOrWhiteSpace(NovaPlaylist)) return;
+            if (string.IsNullOrWhiteSpace(NovaPlaylist))
+                return;
 
             _databaseService.CriarPlaylist(NovaPlaylist);
 
@@ -426,11 +467,13 @@ namespace KyoneMusic.ViewModels
         private void RemoverPlaylist(Playlist playlist)
         {
             // Impede apagar a playlist de sistema
-            if (playlist.Name == "Favoritos") return;
+            if (playlist.Name == "Favoritos")
+                return;
 
             _databaseService.RemoverPlaylist(playlist.Id);
             PlaylistComCapa? item = playlistPageViewModel.Playlists.FirstOrDefault(p => p.Playlist.Id == playlist.Id);
-            if (item != null) playlistPageViewModel.Playlists.Remove(item);
+            if (item != null)
+                playlistPageViewModel.Playlists.Remove(item);
 
             if (CurrentPage is PlaylistsPageViewModel)
                 CurrentPage = new PlaylistsPageViewModel(this);
@@ -483,7 +526,8 @@ namespace KyoneMusic.ViewModels
             var albuns = await grupos.ObterAlbunsAsync();
             var artistas = await grupos.ObterArtistasAsync();
 
-            if (termo != TextoPesquisa.Trim()) return;
+            if (termo != TextoPesquisa.Trim())
+                return;
 
             var musicasEncontradas = _biblioteca.Musicas.ToList().Where(m =>
                 ( m.Titulo?.Contains(termo, StringComparison.OrdinalIgnoreCase) ?? false ) ||
